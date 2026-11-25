@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: paleontology_db
+      POSTGRES_USER: paleo
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-paleo_local_dev}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paleo -d paleontology_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 12
+    volumes:
+      - paleo_db:/var/lib/postgresql/data
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/paleontology_db
+      DB_USER: paleo
+      DB_PASSWORD: ${DB_PASSWORD:-paleo_local_dev}
+      DEMO_DATA: ${DEMO_DATA:-true}
+      YANDEX_MAPS_KEY: ${YANDEX_MAPS_KEY:-}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+volumes:
+  paleo_db:

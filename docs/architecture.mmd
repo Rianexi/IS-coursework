@@ -1,0 +1,64 @@
+classDiagram
+direction TB
+class App
+class CollectionController
+class MovementController
+class RestorationController
+class ChangeRequestController
+class DiscoveryController
+class CollectionQueryService
+class DiscoveryService
+class MovementService
+class RestorationService
+class ChangeRequestService
+class ObjectOperationContext {
+  lock(actor, objectId)
+}
+class SecurityConfiguration
+class AccountRepository
+class Account
+class CollectionReadRepository
+class DiscoveryRepository {
+  registerObject()
+}
+class MovementRepository {
+  registerMovement()
+}
+class RestorationRepository
+class ChangeRequestRepository
+class PostgreSQL {
+  register_object()
+  register_movement()
+  update_object_location()
+  update_restoration_status()
+  audit_operation()
+}
+App ..> CollectionController : REST JSON
+App ..> MovementController : REST JSON
+App ..> RestorationController : REST JSON
+App ..> ChangeRequestController : REST JSON
+App ..> DiscoveryController : REST JSON
+CollectionController --> CollectionQueryService
+CollectionController --> DiscoveryService
+DiscoveryController --> DiscoveryService
+MovementController --> MovementService
+RestorationController --> RestorationService
+ChangeRequestController --> ChangeRequestService
+CollectionQueryService --> CollectionReadRepository
+DiscoveryService --> DiscoveryRepository
+MovementService --> MovementRepository
+RestorationService --> RestorationRepository
+RestorationService --> MovementRepository
+ChangeRequestService --> ChangeRequestRepository
+MovementService --> ObjectOperationContext
+RestorationService --> ObjectOperationContext
+ChangeRequestService --> ObjectOperationContext
+ObjectOperationContext --> CollectionQueryService
+SecurityConfiguration --> AccountRepository
+AccountRepository --> Account : JPA
+Account ..> PostgreSQL
+CollectionReadRepository ..> PostgreSQL : SQL
+DiscoveryRepository ..> PostgreSQL : PL/pgSQL
+MovementRepository ..> PostgreSQL : PL/pgSQL
+RestorationRepository ..> PostgreSQL : SQL
+ChangeRequestRepository ..> PostgreSQL : SQL

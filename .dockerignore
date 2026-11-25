@@ -1,0 +1,9 @@
+.gradle
+.local
+build
+bin
+frontend/node_modules
+frontend/dist
+docs
+.stage*.txt
+.env
