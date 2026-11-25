@@ -1,7 +1,8 @@
-import React, {useEffect,useState} from 'react'
+import React, {useEffect, useRef, useState} from 'react'
 import {api} from '../api/client.js'
 import {Brand} from '../components/PageElements.jsx'
-import {roles} from '../domain/collection.js'
+import {Reveal} from '../components/Reveal.jsx'
+import {Sidebar} from '../components/Sidebar.jsx'
 import {Activity} from '../pages/Activity.jsx'
 import {Directory} from '../pages/Directory.jsx'
 import {Login} from '../pages/Login.jsx'
@@ -17,6 +18,7 @@ export function App() {
   const [directory,setDirectory] = useState({memberships:[],organizations:[],accounts:[]})
   const [error,setError] = useState('')
   const [revision,refresh] = useState(0)
+  const main = useRef(null)
   const reload = () => refresh(n => n+1)
   const load = async () => {
     setError('')
@@ -30,32 +32,41 @@ export function App() {
     api('/directory').then(data => {if (active) setDirectory(data)}).catch(err => {if (active) setError(err.message)})
     return () => {active=false}
   },[session,revision])
-  if (session === undefined) return <div className="loading" role="status">Загрузка реестра…</div>
+  useEffect(() => {
+    if (session) main.current?.focus({preventScroll: true})
+  }, [session, page, detail])
+  if (session === undefined) return <div className="loading" role="status"><Brand/>Загрузка реестра…</div>
   if (!session) return <>{error && <p role="alert" className="notice">{error}</p>}<Login done={load}/></>
   const {account,mapsKey} = session
   const admin = account.role === 'ADMIN'
   const nav = ['registry','map', ...(admin || account.role==='PALEONTOLOGIST'?['submissions']:[]),
     ...(admin?['movements','directory','audit']:[])]
-  function route(target) { setDetail(null); setPage(target); setError('') }
+  function route(target) { setDetail(null); setPage(target); setError(''); window.scrollTo({top:0}) }
   function open(id) { setDetail(id); window.scrollTo({top:0}) }
+  async function logout() {
+    try {
+      await api('/logout', {})
+      route('registry')
+      setSession(null)
+      setDirectory({memberships:[],organizations:[],accounts:[]})
+    } catch (err) { setError(err.message) }
+  }
   return <div className="shell">
-    <aside className="sidebar"><Brand/><nav aria-label="Разделы реестра">
-      {nav.map((p,i) => <button key={p} aria-current={page===p?'page':undefined} onClick={() => route(p)}>
-        <span aria-hidden="true">{['▦','⌖','＋','⇄','◇','≡'][Object.keys(pages).indexOf(p)]}</span>{pages[p]}</button>)}
-    </nav><div className="profile"><div className="avatar">{account.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div>
-      <div><strong>{account.name}</strong><small>{roles[account.role]}</small></div>
-      <button className="logout" title="Выйти" aria-label="Выйти" onClick={async () => {
-        try { await api('/logout',{}); route('registry'); setSession(null); setDirectory({memberships:[],organizations:[],accounts:[]}) }
-        catch (err) {setError(err.message)}
-      }}>↗</button>
-    </div></aside>
-    <main className="main">
+    <a className="skip-link" href="#main">К содержимому</a>
+    <Sidebar {...{account, nav, page, route, logout}}/>
+    <main className="main" id="main" ref={main} tabIndex={-1}>
+      <div className="workspace-header">
+        <span>Рабочее пространство</span><span aria-hidden="true">/</span><strong>{pages[page]}</strong>
+      </div>
       {error && <p role="alert" className="notice">{error}</p>}
+      <Reveal key={detail ? 'object-' + detail : page} className="page-content">
       {detail ? <ObjectView key={detail} id={detail} open={open} back={() => setDetail(null)} {...{account,directory,mapsKey,revision,reload}}/> :
-        (page==='registry'||page==='map') ? <Registry key={page} {...{page,directory,mapsKey,open,revision,admin}} onNew={() => route('submissions')}/> :
+        (page==='registry'||page==='map') ? <Registry key={page} {...{page,directory,mapsKey,open,revision,admin}}
+          onNew={() => route('submissions')} onMap={() => route('map')}/> :
         page==='submissions' ? <Submissions {...{account,directory,open,revision,reload}}/> :
         page==='directory' ? <Directory {...{directory,reload}}/> :
         <Activity {...{page,open,revision}}/>}
+      </Reveal>
     </main>
   </div>
 }

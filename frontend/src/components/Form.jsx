@@ -1,10 +1,11 @@
 import React, {useState} from 'react'
+import {Check, ChevronDown, LoaderCircle} from 'lucide-react'
 
 export function Form({onSave, children, title, button = 'Сохранить', collapsible = false}) {
   const [pending,setPending] = useState(false)
   const [message,setMessage] = useState('')
   const [success,setSuccess] = useState('')
-  const content = <form className="form" onSubmit={async e => {
+  const content = <form className="form" aria-busy={pending} onSubmit={async e => {
     e.preventDefault()
     const form = e.currentTarget
     const fields = Object.fromEntries(new FormData(form))
@@ -14,10 +15,13 @@ export function Form({onSave, children, title, button = 'Сохранить', co
     catch (err) { setMessage(err.message) }
     finally { setPending(false) }
   }}>
-    {children}<div className="form-end"><button className="primary" disabled={pending}>{pending?'Сохраняем…':button}</button>
+    {children}<div className="form-end"><button className="primary" disabled={pending}>
+      {pending && <LoaderCircle className="spinner" size={17} aria-hidden="true"/>}
+      {pending?'Подождите…':button}
+    </button>
     {message && <span role="alert" className="error">{message}</span>}
-    {success && <span role="status" className="success">{success}</span>}</div>
+    {success && <span role="status" className="success"><Check size={17} aria-hidden="true"/>{success}</span>}</div>
   </form>
-  return collapsible ? <details className="action"><summary>{title}</summary>{content}</details> :
+  return collapsible ? <details className="action"><summary>{title}<ChevronDown size={18} aria-hidden="true"/></summary>{content}</details> :
     <section className="panel">{title && <h2>{title}</h2>}{content}</section>
 }

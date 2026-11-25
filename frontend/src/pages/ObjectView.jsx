@@ -1,23 +1,37 @@
 import React, {useState} from 'react'
+import {ArrowLeft, ArrowLeftRight, ClipboardList, FileText, History, Paperclip, Wrench} from 'lucide-react'
 import {api} from '../api/client.js'
 import {Audit} from '../components/Audit.jsx'
 import {FindsMap} from '../components/FindsMap.jsx'
 import {Input} from '../components/Input.jsx'
 import {Form} from '../components/Form.jsx'
+import {Reveal} from '../components/Reveal.jsx'
 import {Header,Table,empty,status,wait} from '../components/PageElements.jsx'
 import {mediaTypes,membershipOptions} from '../domain/collection.js'
 import {date,moment} from '../utils/format.js'
 import {useData} from '../hooks/useData.js'
 
+const tabs = [
+  ['overview', 'Сведения', FileText],
+  ['movements', 'Перемещения', ArrowLeftRight],
+  ['restoration', 'Реставрация', Wrench],
+  ['changes', 'Запросы на изменение', ClipboardList],
+  ['media', 'Материалы', Paperclip],
+  ['audit', 'История', History],
+]
+
+function BackButton({back}) {
+  return <button className="link back" onClick={back} aria-label="Назад к списку"><ArrowLeft size={17} aria-hidden="true"/>Назад</button>
+}
+
 export function ObjectView({id,account,directory,mapsKey,open,back,revision,reload}) {
   const state=useData('/objects/'+id,revision)
   const [tab,setTab]=useState('overview')
-  const tabs={overview:'Сведения', movements:'Перемещения', restoration:'Реставрация', changes:'Запросы на изменение', media:'Материалы', audit:'История'}
   const admin=account.role==='ADMIN', museum=account.role==='MUSEUM_EMPLOYEE', restorer=account.role==='RESTORER'
   const members=directory.memberships.filter(m=>m.active)
   const own=new Set(account.memberships.map(m=>m.id))
   const orgs=new Set(account.memberships.map(m=>m.organization_id))
-  if (!state.data) return <><button className="link back" onClick={back}>← Назад</button>{wait(state)}</>
+  if (!state.data) return <><BackButton back={back}/>{wait(state)}</>
   const {object:o,movements,restorationRequests,restorations,changes,media,audit,fields}=state.data
   const editable=Object.entries(fields)
   const destination=membershipOptions(members.filter(m=>m.organization_id!==o.current_organization_id))
@@ -28,10 +42,12 @@ export function ObjectView({id,account,directory,mapsKey,open,back,revision,relo
   const field=<><Input label="Поле" name="field" options={editable}/><Input label="Новое значение" name="value" area/>
     <small>Формат даты ГГГГ-ММ-ДД. Координаты вводятся через запятую.</small></>
   const related=restorations.filter(r=>own.has(r.restorer_user_organization_id))
-  return <><button className="link back" onClick={back}>← Назад</button>
+  return <><BackButton back={back}/>
     <Header kicker={o.inventory_number} title={o.name} description={o.taxon}>{status(o.status)}</Header>
-    <div className="tabs" aria-label="Разделы карточки">{Object.entries(tabs).filter(([t])=>t!=='audit'||admin).map(([t,label])=>
-      <button key={t} aria-current={tab===t?'true':undefined} onClick={()=>setTab(t)}>{label}</button>)}</div>
+    <nav className="tabs" aria-label="Разделы карточки">{tabs.filter(([t])=>t!=='audit'||admin).map(([t,label, Icon])=>
+      <button key={t} aria-current={tab===t?'true':undefined} onClick={()=>setTab(t)}>
+        <Icon size={17} aria-hidden="true"/>{label}</button>)}</nav>
+    <Reveal key={tab} distance={7}>
     {tab==='overview' && <>
       <div className="detail-grid">
         <section className="panel"><h2>Учётные сведения</h2>
@@ -134,5 +150,6 @@ export function ObjectView({id,account,directory,mapsKey,open,back,revision,relo
         moment(m.uploaded_at),m.restoration_id])}/>
     </section>}
     {tab==='audit' && <section className="panel"><h2>Журнал по объекту</h2><Audit entries={audit}/></section>}
+    </Reveal>
   </>
 }
