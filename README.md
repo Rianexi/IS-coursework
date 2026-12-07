@@ -17,7 +17,7 @@
 ## Запуск для защиты
 
 1. Запустите Docker Desktop.
-2. Из корня проекта выполните `docker compose up --build -d`.
+2. Для новой установки выполните `pwsh -File scripts/configure-local.ps1`, затем `docker compose up --build -d`. Скрипт создаёт локальную `.env` со случайными отдельными паролями БД. Для существующего тома старой версии используйте `pwsh -File scripts/upgrade-local-security.ps1`: он сохраняет резервную копию перед обновлением.
 3. Откройте [http://localhost:8080](http://localhost:8080). При первом запуске Flyway применит миграции, затем приложение загрузит демонстрационные записи.
 
 | Логин | Роль |
@@ -29,27 +29,23 @@
 
 Пароль демонстрационных аккаунтов — `PaleoDemo2026`. Остановить приложение можно командой `docker compose down`. Записи сохраняются в томе PostgreSQL.
 
-Встроенная карта требует ключ JavaScript API. Добавьте строку `YANDEX_MAPS_KEY=ваш_ключ` в `.env` перед запуском, разрешите нужный домен в кабинете Яндекса. Пока ключ отсутствует, карточка показывает координаты и ссылку на карту. [Подключение API Яндекс Карт](https://yandex.ru/dev/jsapi-v2-1/doc/ru/v2-1/dg/concepts/load).
+Ключ JavaScript API задаётся строкой `YANDEX_MAPS_KEY=ваш_ключ` в `.env`. Файл автоматически используется Docker Compose и Spring Boot при запуске из корня проекта. Скрипт `start-local.ps1` читает конфигурацию проекта также при запуске из другого каталога. Параметр `-YandexMapsKey` или переменная окружения позволяют переопределить ключ. В кабинете Яндекса укажите домены, с которых открывается сайт. Карта показывает места обнаружения, позволяет открыть карточку по метке, изменить масштаб ползунком и вернуться ко всем точкам кнопкой «Показать все». [Подключение API Яндекс Карт](https://yandex.ru/dev/jsapi-v2-1/doc/ru/v2-1/dg/concepts/load).
 
 ## Сборка без Docker
 
-Требуются JDK 21, Node.js 22 и PostgreSQL 17. В PostgreSQL создайте базу и роль с правами на создание объектов схемы. Gradle Wrapper скачает Gradle 8.10 при первом запуске. Пример команд для PowerShell 7 из корня проекта.
+Требуются JDK 21, Node.js 22 и PostgreSQL 17. Gradle Wrapper скачает Gradle 9.3 при первом запуске. Используются Spring Boot 4, Spring Security 7 и Jackson 3. Пример команд для PowerShell 7 из корня проекта.
 
 ```powershell
 npm --prefix frontend ci
 npm --prefix frontend run build
 .\gradlew.bat bootJar
-$env:DB_URL='jdbc:postgresql://localhost:5432/paleontology_db'
-$env:DB_USER='paleo'
-$env:DB_PASSWORD='ваш_пароль'
-$env:DEMO_DATA='true'
-java -jar build/libs/paleoregistry-1.0.0.jar
+pwsh -File scripts/start-local.ps1
 ```
 
-На Windows можно запустить собранный JAR вместе с отдельной демонстрационной базой. Команды `initdb` и `pg_ctl` должны быть в PATH, для `-Java` укажите JDK 21, если системная Java другой версии.
+На Windows скрипт запускает собранный JAR вместе с отдельной демонстрационной базой, создаёт ограниченную прикладную роль и отдельную роль миграций. Команды `initdb`, `pg_ctl` и `psql` должны быть в PATH. Скрипт ищет Java 21 или новее в `JAVA_HOME`, PATH и каталоге Eclipse Adoptium. При другой установке укажите путь к `java.exe` через параметр `-Java`.
 
 ```powershell
-pwsh -File scripts/start-local.ps1 -Java 'C:/путь/к/jdk-21/bin/java.exe'
+pwsh -File scripts/start-local.ps1
 ```
 
 Сайт доступен на [http://localhost:8080](http://localhost:8080). Оставьте терминал открытым во время работы. Скрипт сохраняет тестовую базу в `.local/demo-db`. Параметры `-Port` и `-DbPort` меняют порты, если они заняты.

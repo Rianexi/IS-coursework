@@ -13,10 +13,12 @@ public class Account {
     @Column(name = "password_hash") private String passwordHash;
     @Column(name = "full_name") private String fullName;
     private boolean active;
+    @Column(name = "auth_version") private long authVersion;
 
     protected Account() {}
 
     public Integer getId() { return id; }
     public String getPasswordHash() { return passwordHash; }
     public boolean isActive() { return active; }
+    public long getAuthVersion() { return authVersion; }
 }

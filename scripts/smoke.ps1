@@ -38,9 +38,12 @@ $finder = Login 'paleontologist'
 $museum = Login 'museum_employee'
 $lab = Login 'restorer'
 $directory = Get-Api $admin '/directory'
-$author = $directory.memberships | Where-Object role -eq 'PALEONTOLOGIST' | Select-Object -First 1
-$keeper = $directory.memberships | Where-Object role -eq 'MUSEUM_EMPLOYEE' | Select-Object -First 1
-$restorer = $directory.memberships | Where-Object role -eq 'RESTORER' | Select-Object -First 1
+$finderId = ($directory.accounts | Where-Object login -eq 'paleontologist').id
+$museumId = ($directory.accounts | Where-Object login -eq 'museum_employee').id
+$restorerId = ($directory.accounts | Where-Object login -eq 'restorer').id
+$author = $directory.memberships | Where-Object user_id -eq $finderId | Select-Object -First 1
+$keeper = $directory.memberships | Where-Object user_id -eq $museumId | Select-Object -First 1
+$restorer = $directory.memberships | Where-Object user_id -eq $restorerId | Select-Object -First 1
 $suffix = [guid]::NewGuid().ToString('N').Substring(0,8)
 $extraOrg = Post-Api $admin '/directory/organization' @{name="Учебный музей $suffix";type='MUSEUM'}
 $extraAccount = Post-Api $admin '/directory/account' @{

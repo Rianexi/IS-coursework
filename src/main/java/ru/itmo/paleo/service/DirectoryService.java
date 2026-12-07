@@ -83,8 +83,8 @@ public class DirectoryService {
     }
 
     private String hash(String pass) {
-        require(pass.length()>=8 && pass.getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=72,
-            "Пароль должен содержать от 8 символов и занимать не более 72 байт");
+        require(pass.length()>=12 && pass.getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=72,
+            "Пароль должен содержать от 12 символов и занимать не более 72 байт");
         return passwords.encode(pass);
     }
 }

@@ -11,6 +11,7 @@ import ru.itmo.paleo.repository.DemoDataRepository;
 import ru.itmo.paleo.repository.DiscoveryRepository;
 
 @Component
+@org.springframework.core.annotation.Order(100)
 class InitialData implements ApplicationRunner {
     private final DemoDataRepository repository;
     private final DiscoveryRepository discoveries;
@@ -33,9 +34,12 @@ class InitialData implements ApplicationRunner {
         repository.lockInitialization();
         if (repository.accountCount()!=0) return;
         if (!demo && initialPassword.isBlank()) return;
+        if (!demo && "PaleoDemo2026".equals(initialPassword)) {
+            throw new IllegalArgumentException("Choose a non-demonstration INITIAL_ADMIN_PASSWORD");
+        }
         String password=demo?"PaleoDemo2026":initialPassword;
-        if (password.length()<8 || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72) {
-            throw new IllegalArgumentException("INITIAL_ADMIN_PASSWORD must be at least 8 characters and at most 72 UTF-8 bytes");
+        if (password.length()<12 || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72) {
+            throw new IllegalArgumentException("INITIAL_ADMIN_PASSWORD must be at least 12 characters and at most 72 UTF-8 bytes");
         }
         add("admin","Алексей Смирнов","ADMIN","Центр учёта коллекций","CENTRAL_ORGANIZATION","Администратор",password);
         if (!demo) return;

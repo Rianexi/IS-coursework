@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: paleontology_db
       POSTGRES_USER: paleo
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-paleo_local_dev}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Run scripts/configure-local.ps1 or configure production secrets}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U paleo -d paleontology_db"]
       interval: 3s
@@ -12,16 +12,38 @@ services:
       retries: 12
     volumes:
       - paleo_db:/var/lib/postgresql/data
-  app:
-    build: .
+  db-setup:
+    image: postgres:17
     depends_on:
       db:
         condition: service_healthy
     environment:
+      PGHOST: db
+      PGDATABASE: paleontology_db
+      PGUSER: paleo
+      PGPASSWORD: ${DB_ADMIN_PASSWORD:?Database administrator password is required}
+      DB_RUNTIME_PASSWORD: ${DB_RUNTIME_PASSWORD:?Runtime database password is required}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?Migration database password is required}
+    volumes:
+      - ./scripts/db/roles.sql:/setup/roles.sql:ro
+    command: ["psql", "-f", "/setup/roles.sql"]
+  app:
+    image: paleoregistry:local
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      db-setup:
+        condition: service_completed_successfully
+    environment:
       DB_URL: jdbc:postgresql://db:5432/paleontology_db
-      DB_USER: paleo
-      DB_PASSWORD: ${DB_PASSWORD:-paleo_local_dev}
-      DEMO_DATA: ${DEMO_DATA:-true}
+      DB_USER: paleo_app
+      DB_PASSWORD: ${DB_RUNTIME_PASSWORD:?Runtime database password is required}
+      DB_MIGRATION_USER: paleo_migrator
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?Migration database password is required}
+      SPRING_PROFILES_ACTIVE: ${APP_PROFILE:-prod}
+      DEMO_DATA: ${DEMO_DATA:-false}
+      TRUSTED_PROXY_REGEX: ${TRUSTED_PROXY_REGEX:-127\.0\.0\.1|::1}
       YANDEX_MAPS_KEY: ${YANDEX_MAPS_KEY:-}
       INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
     ports:

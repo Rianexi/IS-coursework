@@ -26,7 +26,7 @@ export function Directory({directory,reload}) {
         onSave={f=>save('account',setUser)({...f,id:user?.id})}>
         <Input name="name" label="Полное имя" initial={user?.full_name}/><Input name="login" label="Логин" initial={user?.login}/>
         <Input name="role" label="Роль" options={Object.entries(roles)} initial={user?.role}/>
-        <Input name="password" label={user?'Новый пароль при необходимости':'Пароль'} type="password" autoComplete="new-password" optional={!!user} minLength={8}/>
+        <Input name="password" label={user?'Новый пароль при необходимости':'Пароль'} type="password" autoComplete="new-password" optional={!!user} minLength={12}/>
         <Input name="active" label="Доступ открыт" type="checkbox" initial={user?.active??true}/>
         {!user && <><Input name="organization" label="Организация" options={orgOptions}/><Input name="position" label="Должность"/></>}
         {user && <button type="button" className="secondary" onClick={()=>setUser(null)}>Создать нового</button>}

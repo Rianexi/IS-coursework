@@ -54,9 +54,23 @@ if (!(Test-Path -LiteralPath $passwordFile -PathType Leaf)) {
 pg_ctl -D $cluster -l $logFile -o "-p $DbPort -h 127.0.0.1" -w start
 if ($LASTEXITCODE) { throw "Не удалось запустить PostgreSQL. Проверьте $logFile." }
 try {
+    foreach ($entry in @(@('DB_RUNTIME_PASSWORD','runtime-db.password'), @('DB_MIGRATION_PASSWORD','migration-db.password'))) {
+        $secretPath = Join-Path $local $entry[1]
+        if (!(Test-Path -LiteralPath $secretPath)) {
+            [IO.File]::WriteAllText($secretPath, [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)))
+        }
+        [Environment]::SetEnvironmentVariable($entry[0], [IO.File]::ReadAllText($secretPath).Trim(), 'Process')
+    }
+    $env:PGHOST='127.0.0.1'; $env:PGPORT="$DbPort"; $env:PGDATABASE='postgres'; $env:PGUSER='paleo'
+    $env:PGPASSWORD=(Get-Content -LiteralPath $passwordFile -Raw).Trim()
+    psql -f (Join-Path $PSScriptRoot 'db/roles.sql')
+    if ($LASTEXITCODE) { throw 'Не удалось настроить отдельные роли PostgreSQL.' }
+    Remove-Item Env:\PGPASSWORD
     $env:DB_URL = "jdbc:postgresql://127.0.0.1:$DbPort/postgres"
-    $env:DB_USER = 'paleo'
-    $env:DB_PASSWORD = (Get-Content -LiteralPath $passwordFile -Raw).Trim()
+    $env:DB_USER = 'paleo_app'
+    $env:DB_PASSWORD = $env:DB_RUNTIME_PASSWORD
+    $env:DB_MIGRATION_USER = 'paleo_migrator'
+    $env:SPRING_PROFILES_ACTIVE = 'local'
     $env:DEMO_DATA = 'true'
     $env:PORT = "$Port"
     $env:SERVER_ADDRESS = '127.0.0.1'
