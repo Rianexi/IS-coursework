@@ -1,0 +1,9 @@
+.login:has(.liquid-backdrop) { position: relative; isolation: isolate; }
+.liquid-backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 80% 30%, #333530 0, #181a17 20%, #10100f 65%); }
+.liquid-backdrop canvas { display: block; width: 100%; height: 100%; }
+.liquid-backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #10100fdd 0%, #10100f8c 36%, #10100f0a 70%), linear-gradient(0deg, #10100f80, transparent 30%, transparent 80%, #10100f40); }
+.login > :not(.liquid-backdrop) { position: relative; z-index: 1; }
+.login:has(.liquid-backdrop) .login-scan { background: #10100fd9; backdrop-filter: blur(7px); }
+@media (max-width: 760px) {
+  .liquid-backdrop::after { background: linear-gradient(180deg, #10100fbd, #10100fa6 55%, #10100f40); }
+}

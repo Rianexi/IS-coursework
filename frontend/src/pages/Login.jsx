@@ -9,10 +9,12 @@ import {SpecimenScan} from '../components/SpecimenScan.jsx'
 import {ScrambleText} from '../components/ScrambleText.jsx'
 import {loginPhrases} from '../domain/pageMotion.js'
 import {AnimationToggle} from '../app/AnimationProvider.jsx'
+import {LiquidBackdrop} from '../components/LiquidBackdrop.jsx'
 
 export function Login({done}) {
   const [revealPassword, setRevealPassword] = useState(false)
   return <main className="login">
+    <LiquidBackdrop/>
     <header className="login-brand"><Brand/><AnimationToggle/></header>
     <div className="login-form">
       <div className="login-card">
