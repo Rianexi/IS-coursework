@@ -1,0 +1,27 @@
+.finds-map { min-width: 0; }
+.map-frame { position: relative; overflow: hidden; min-height: 390px; border: 1px solid var(--line); border-radius: 6px; background: var(--canvas); }
+.map-frame .map { height: 420px; border: 0; border-radius: 0; color-scheme: light; color: #242424; background: #e8e4da; }
+.map-message { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; color: var(--muted); text-align: center; background: var(--canvas); }
+.map-message p { max-width: 48ch; font-size: .9rem; }
+.map-message > svg { color: var(--accent); }
+.map-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.map-summary { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: .85rem; }
+.map-legend { width: 9px; height: 9px; border-radius: 50%; background: #f78e67; box-shadow: 0 0 0 4px #f78e671a; margin-inline: 5px; }
+.finds-map .map-zoom { margin-top: 16px; }
+.finds-map .map-zoom:empty { display: none; }
+.finds-map .jelly-slider { margin: 0; width: min(100%, 350px); }
+.map-find-list { list-style: none; padding: 0; margin: 14px 0 0; }
+.map-find-list li { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.map-find { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: left; }
+.map-find > svg { color: var(--accent); flex-shrink: 0; }
+.map-find strong { display: block; font-size: .86rem; font-weight: 600; }
+.map-find:hover strong { color: var(--accent); }
+.map-coordinate { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: .77rem; color: var(--muted); text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.map-coordinate:hover { color: var(--accent); text-decoration: underline; }
+@media (max-width: 580px) {
+  .map-frame { min-height: 300px; }
+  .map-frame .map { height: 320px; }
+  .map-find-list li { display: block; padding-block: 9px; }
+  .map-coordinate { margin-left: 29px; }
+  .map-toolbar > .secondary { width: 100%; }
+}

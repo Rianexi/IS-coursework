@@ -1,7 +1,7 @@
 param(
     [ValidateRange(1024,65535)][int]$Port = 8080,
     [ValidateRange(1024,65535)][int]$DbPort = 55433,
-    [string]$Java = 'java',
+    [string]$Java,
     [string]$YandexMapsKey = $env:YANDEX_MAPS_KEY
 )
 $ErrorActionPreference = 'Stop'
@@ -10,6 +10,30 @@ $jar = Join-Path $project 'build/libs/paleoregistry-1.0.0.jar'
 if (!(Test-Path -LiteralPath $jar -PathType Leaf)) {
     throw 'Сначала соберите интерфейс и JAR по инструкции в README.md.'
 }
+
+function Test-JavaVersion([string]$Executable) {
+    $command = Get-Command $Executable -CommandType Application -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if (!$command) { return $false }
+    $version = & $command.Source --version 2>$null | Select-Object -First 1
+    return ($version -match '^\S+ (\d+)(?:[.\s+-]|$)' -and [int]$Matches[1] -ge 21)
+}
+
+if (!$Java) {
+    $candidates = @(
+        if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin/java.exe' }
+        'java'
+        Get-ChildItem (Join-Path $env:ProgramFiles 'Eclipse Adoptium') -Directory -Filter 'jdk-*' -ErrorAction SilentlyContinue |
+            ForEach-Object { Join-Path $_.FullName 'bin/java.exe' }
+    )
+    $Java = $candidates | Where-Object { Test-JavaVersion $_ } | Select-Object -First 1
+} elseif (!(Test-JavaVersion $Java)) {
+    throw "По указанному пути не найдена Java 21 или новее. Проверьте параметр -Java."
+}
+if (!$Java) {
+    throw 'Для запуска нужна Java 21 или новее. Укажите JAVA_HOME или передайте путь к java.exe через -Java.'
+}
+
 $local = Join-Path $project '.local'
 $cluster = Join-Path $local 'demo-db'
 $passwordFile = Join-Path $local 'demo-db.password'
@@ -36,9 +60,14 @@ try {
     $env:DEMO_DATA = 'true'
     $env:PORT = "$Port"
     $env:SERVER_ADDRESS = '127.0.0.1'
-    $env:YANDEX_MAPS_KEY = $YandexMapsKey
+    if ([string]::IsNullOrWhiteSpace($YandexMapsKey)) {
+        Remove-Item Env:\YANDEX_MAPS_KEY -ErrorAction SilentlyContinue
+    } else {
+        $env:YANDEX_MAPS_KEY = $YandexMapsKey
+    }
     Write-Host "Палеореестр: http://localhost:$Port"
-    & $Java -jar $jar
+    $mapsConfig = (Join-Path $project '.env').Replace('\', '/')
+    & $Java -jar $jar "--spring.config.import=optional:file:$mapsConfig[.properties]"
     if ($LASTEXITCODE) { throw 'Сервер приложения завершился с ошибкой.' }
 } finally {
     pg_ctl -D $cluster -m fast -w stop
