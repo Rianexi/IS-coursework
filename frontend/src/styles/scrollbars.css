@@ -1,0 +1,11 @@
+/* Brand colors for page, tables, menus and other scrollable surfaces. */
+:root { scrollbar-color: #9c7663 #191918; scrollbar-width: thin; scrollbar-gutter: stable; }
+* { scrollbar-color: #9c7663 #191918; }
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: #191918; }
+::-webkit-scrollbar-thumb { min-height: 36px; border: 3px solid #191918; border-radius: 20px; background: #9c7663; }
+::-webkit-scrollbar-thumb:hover { background: #ffa180; }
+::-webkit-scrollbar-thumb:active { background: #ffc2a9; }
+::-webkit-scrollbar-corner { background: #191918; }
+.field-popover { scrollbar-width: thin; }
+@media (forced-colors: active) { :root, * { scrollbar-color: auto; } }

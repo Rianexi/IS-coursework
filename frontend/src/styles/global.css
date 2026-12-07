@@ -1,5 +1,6 @@
 @import './layout.css';
 @import './components.css';
+@import './scrollbars.css';
 
 :root {
   font-family: Inter, 'Segoe UI', sans-serif;
