@@ -77,7 +77,7 @@ public class RestorationService {
             "Сначала подтвердите получение объекта");
         require(work.incomingMovementId() == null ||
             "RECEIVED".equals(movements.lock(object, work.incomingMovementId()).status()), "Получение ещё не подтверждено");
-        require(input.verified(), "Подтвердите соответствие объекта карточке");
+        require(Boolean.TRUE.equals(input.verified()), "Подтвердите соответствие объекта карточке");
         repository.start(required(input.condition(), "condition", 10000), id);
     }
 

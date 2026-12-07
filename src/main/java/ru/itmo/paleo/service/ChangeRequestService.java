@@ -121,7 +121,7 @@ public class ChangeRequestService {
         EditableField field = EditableField.parse(row.fieldName());
         String old=oldValue(item,field);
         if (approve) {
-            require(Objects.equals(row.oldValue(),old) || f.confirm(),
+            require(Objects.equals(row.oldValue(),old) || Boolean.TRUE.equals(f.confirm()),
                 "Значение изменилось после подачи запроса. Проверьте его и подтвердите применение");
             updateField(object,field,row.proposedValue());
         }

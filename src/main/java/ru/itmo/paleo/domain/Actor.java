@@ -1,7 +1,7 @@
 package ru.itmo.paleo.domain;
 
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
-import com.fasterxml.jackson.databind.annotation.JsonNaming;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.annotation.JsonNaming;
 import java.util.List;
 
 public record Actor(int id, String role, String name, List<Membership> memberships) {

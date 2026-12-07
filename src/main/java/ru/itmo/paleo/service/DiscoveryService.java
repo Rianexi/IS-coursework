@@ -1,6 +1,6 @@
 package ru.itmo.paleo.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -85,7 +85,7 @@ public class DiscoveryService {
     private String serialize(DiscoveryRequest request) {
         try {
             return mapper.writeValueAsString(request);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IllegalStateException("Cannot serialize validated discovery", e);
         }
     }

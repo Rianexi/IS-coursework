@@ -15,6 +15,12 @@ import ru.itmo.paleo.dto.response.ErrorResponse;
 class ApiExceptionHandler {
     private static final Logger LOG = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
+    @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
+        org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
+    ResponseEntity<ErrorResponse> invalidRequest() {
+        return failure(400, "Проверьте формат и типы полей запроса");
+    }
+
     @ExceptionHandler(BusinessException.class)
     ResponseEntity<ErrorResponse> businessFailure(BusinessException error) {
         return failure(error.status(), error.getMessage());

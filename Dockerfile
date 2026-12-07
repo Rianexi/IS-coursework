@@ -5,12 +5,12 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-FROM gradle:8.10-jdk21 AS server
+FROM gradle:9.3-jdk21 AS server
 WORKDIR /home/gradle/project
 COPY --chown=gradle:gradle settings.gradle build.gradle ./
 COPY --chown=gradle:gradle src src
 COPY --from=ui --chown=gradle:gradle /app/dist frontend/dist
-RUN gradle --no-daemon bootJar
+RUN gradle --no-daemon check bootJar
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
