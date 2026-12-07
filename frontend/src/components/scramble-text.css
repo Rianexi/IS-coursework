@@ -1,0 +1,16 @@
+.scramble-text { display: block; }
+.scramble-layers { display: grid; }
+.scramble-reserve, .scramble-visible { grid-area: 1 / 1; min-width: 0; }
+.scramble-reserve { visibility: hidden; pointer-events: none; user-select: none; }
+.scramble-word { display: inline-block; white-space: nowrap; }
+.scramble-glyph { display: inline-block; position: relative; }
+.scramble-cell { visibility: hidden; }
+.scramble-ink { position: absolute; inset: 0; overflow: hidden; text-align: center; }
+.scramble-glyph[data-settled=false] .scramble-ink { opacity: .48; }
+.scramble-glyph[data-settled=true] .scramble-ink { overflow: visible; }
+.scramble-text[data-phase=waiting] .scramble-visible { visibility: hidden; }
+.scramble-text[data-phase=decode] .scramble-visible { animation: login-text-unmask 600ms cubic-bezier(.22, 1, .36, 1) both; }
+.scramble-text[data-phase=exit] .scramble-visible { opacity: .45; transition: opacity 240ms; }
+.login .login-typing { font-family: var(--display); font-weight: 600; line-height: 1.25; letter-spacing: -.045em; }
+@keyframes login-text-unmask { from { clip-path: inset(0 0 100%); transform: translateY(8px); } to { clip-path: inset(0); transform: none; } }
+@media (prefers-reduced-motion: reduce) { .scramble-text .scramble-visible { animation: none; transition: none; } }

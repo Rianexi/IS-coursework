@@ -1,30 +1,25 @@
 import React, {useState} from 'react'
 import {Eye, EyeOff, LockKeyhole, UserRound} from 'lucide-react'
-import photo from '../assets/ammonite.webp'
 import {api} from '../api/client.js'
 import {Input} from '../components/Input.jsx'
 import {Form} from '../components/Form.jsx'
 import {Brand} from '../components/PageElements.jsx'
 import {Reveal} from '../components/Reveal.jsx'
-import {motionTokens} from '../app/motion.js'
+import {SpecimenScan} from '../components/SpecimenScan.jsx'
+import {ScrambleText} from '../components/ScrambleText.jsx'
+import {loginPhrases} from '../domain/pageMotion.js'
+import {AnimationToggle} from '../app/AnimationProvider.jsx'
 
 export function Login({done}) {
   const [revealPassword, setRevealPassword] = useState(false)
   return <main className="login">
-    <section className="login-cover" aria-label="Палеореестр">
-      <img className="login-image" src={photo} alt="" fetchPriority="high"/>
-      <div className="login-shade"/>
-      <Brand/>
-      <Reveal className="login-cover-title" slow>
-        <p className="eyebrow">Палеонтологическая коллекция</p>
-        <h2>История<br/>каждой находки</h2>
-      </Reveal>
-    </section>
+    <header className="login-brand"><Brand/><AnimationToggle/></header>
     <div className="login-form">
-      <Reveal className="login-card" delay={motionTokens.stagger}>
-        <div className="login-form-icon"><LockKeyhole size={23} strokeWidth={1.6} aria-hidden="true"/></div>
-        <h1>Вход в реестр</h1>
-        <p>Войдите в рабочее пространство коллекции.</p>
+      <div className="login-card">
+        <h1><ScrambleText text="Вход в реестр" delay={100} duration={650}/></h1>
+        <ScrambleText phrases={loginPhrases} className="login-typing" delay={300} duration={900}/>
+        <p><ScrambleText text="Войдите в рабочее пространство коллекции." delay={550} duration={750}/></p>
+        <Reveal delay={.55} distance={6}>
         <Form button="Войти" onSave={async fields => {
           await api('/login', fields, true)
           await done()
@@ -39,7 +34,9 @@ export function Login({done}) {
             </button>
           </div>
         </Form>
-      </Reveal>
+        </Reveal>
+      </div>
     </div>
+    <SpecimenScan className="login-scan"/>
   </main>
 }
