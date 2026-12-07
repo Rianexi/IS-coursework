@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react'
 import {ArrowUpRight, Focus, LoaderCircle, MapPin, RotateCcw} from 'lucide-react'
 import {loadYandexMaps, escapeMapText} from '../api/yandex.js'
 import {JellySlider} from './JellySlider.jsx'
+import {attachMapMouseDrag} from './mapMouseDrag.js'
 import './finds-map.css'
 
 const linkZoomRange = [0, 19]
@@ -25,6 +26,7 @@ export function FindsMap({items, mapsKey, open, withZoom = false}) {
     if (!mapsKey || !node.current || !pointsRef.current.length) return
     let disposed = false
     let map
+    let detachMouseDrag
     setStatus('loading')
     setZoom(null)
 
@@ -61,6 +63,7 @@ export function FindsMap({items, mapsKey, open, withZoom = false}) {
         if (map.getZoom() > 15) await map.setZoom(15, {duration: 0})
       }
       if (disposed) return
+      detachMouseDrag = attachMapMouseDrag(map, node.current)
       map.events.add('boundschange', syncZoom)
       map.zoomRange.events.add('change', syncZoom)
       syncZoom()
@@ -68,6 +71,7 @@ export function FindsMap({items, mapsKey, open, withZoom = false}) {
     }).catch(() => {
       if (disposed) return
       mapHandle.current = null
+      detachMouseDrag?.()
       map?.destroy()
       map = null
       setStatus('error')
@@ -76,6 +80,7 @@ export function FindsMap({items, mapsKey, open, withZoom = false}) {
     return () => {
       disposed = true
       mapHandle.current = null
+      detachMouseDrag?.()
       map?.destroy()
     }
   }, [mapsKey, signature, retry])

@@ -1,6 +1,8 @@
 .finds-map { min-width: 0; }
 .map-frame { position: relative; overflow: hidden; min-height: 390px; border: 1px solid var(--line); border-radius: 6px; background: var(--canvas); }
 .map-frame .map { height: 420px; border: 0; border-radius: 0; color-scheme: light; color: #242424; background: #e8e4da; }
+.map-frame .map { user-select: none; -webkit-user-select: none; }
+.map[data-mouse-dragging=true], .map[data-mouse-dragging=true] * { cursor: grabbing !important; }
 .map-message { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; color: var(--muted); text-align: center; background: var(--canvas); }
 .map-message p { max-width: 48ch; font-size: .9rem; }
 .map-message > svg { color: var(--accent); }
