@@ -29,7 +29,7 @@ export function Submissions({account,directory,open,revision,reload}) {
     </Form>
     <section className="panel"><h2>Сообщения о находках</h2>{state.data ? <Table headers={['Находка','Автор','Организация','Дата','Реестр']}
       rows={state.data.map(s=>[s.id,JSON.parse(s.payload).name,s.full_name,s.organization,date(s.created_at),
-        s.object_id?<button className="link" onClick={()=>open(s.object_id)}>Открыть карточку</button>:admin?
+        s.deleted?'Находка удалена':s.object_id?<button className="link" onClick={()=>open(s.object_id)}>Открыть карточку</button>:admin?
           <button className="link" onClick={()=>{setSelected(s);window.scrollTo({top:0})}}>Заполнить из сообщения</button>:'На рассмотрении'])}/> : wait(state)}</section>
   </>
 }

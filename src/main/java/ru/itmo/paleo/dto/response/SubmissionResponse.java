@@ -7,5 +7,5 @@ import java.sql.Timestamp;
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
 public record SubmissionResponse(
     int id, String payload, Integer objectId, Timestamp createdAt,
-    int membership, String fullName, String organization
+    int membership, String fullName, String organization, boolean deleted
 ) {}

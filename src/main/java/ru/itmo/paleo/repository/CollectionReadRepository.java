@@ -31,7 +31,7 @@ public class CollectionReadRepository {
         left join "Organization" origin on origin.id=discovery.organization_id
         """;
     private static final String VISIBLE = """
-        where ( ? = 'ADMIN'
+        where o.deleted_at is null and ( ? = 'ADMIN'
           or (? = 'PALEONTOLOGIST' and (finder.id=? or exists(
             select 1 from "Movement" v join "UserOrganization" dst on dst.id=v.destination_user_organization_id
             where v.object_id=o.id and dst.user_id=? and v.status in ('CREATED','IN_TRANSIT'))))

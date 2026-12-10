@@ -35,6 +35,7 @@ Remove-Item Env:\APP_PORT
 pwsh -File tests/api/smoke.ps1 -Base http://127.0.0.1:58081
 python tests/api/check-security.py http://127.0.0.1:58081
 python tests/api/check-jwt.py http://127.0.0.1:58081
+python tests/api/check-delete-find.py http://127.0.0.1:58081
 docker compose -p paleo-test down
 ```
 

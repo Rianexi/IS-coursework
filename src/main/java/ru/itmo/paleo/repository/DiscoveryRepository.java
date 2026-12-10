@@ -15,9 +15,10 @@ public class DiscoveryRepository {
 
     public List<SubmissionResponse> submissions(boolean admin, int actorId) {
         return db.rows(SubmissionResponse.class, """
-            select s.id,s.payload::text,s.object_id,s.created_at,m.id as membership,u.full_name,g.name as organization
+            select s.id,s.payload::text,s.object_id,s.created_at,(o.deleted_at is not null) as deleted,m.id as membership,u.full_name,g.name as organization
             from "DiscoverySubmission" s join "UserOrganization" m on m.id=s.author_membership_id
             join "User" u on u.id=m.user_id join "Organization" g on g.id=m.organization_id
+            left join "PaleontologicalObject" o on o.id=s.object_id
             where (? or m.user_id=?) order by s.id desc
             """, admin, actorId);
     }

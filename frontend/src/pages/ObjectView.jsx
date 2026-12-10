@@ -1,6 +1,7 @@
 import React, {useState} from 'react'
 import {ArrowLeft, ArrowLeftRight, ClipboardList, FileText, History, Paperclip, Wrench} from 'lucide-react'
 import {api} from '../api/client.js'
+import {DeleteFind} from '../components/DeleteFind.jsx'
 import {Audit} from '../components/Audit.jsx'
 import {AttachmentLink} from '../components/AttachmentLink.jsx'
 import {FindsMap} from '../components/FindsMap.jsx'
@@ -60,6 +61,7 @@ export function ObjectView({id,account,directory,mapsKey,open,back,revision,relo
       {admin && <section className="panel"><h2>Управление карточкой</h2>
         {action('edit','Изменить сведения',field)}
         {action('responsibility','Назначить ответственного',<Input label="Сотрудник и организация" name="holder" options={membershipOptions(members)}/>)}
+        <DeleteFind object={o} onDeleted={() => { reload(); back() }}/>
       </section>}
     </>}
     {tab==='movements' && <section className="panel"><h2>История перемещений</h2>
