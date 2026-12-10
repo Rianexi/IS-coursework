@@ -15,6 +15,7 @@ npm --prefix frontend run build
 ```powershell
 python -m pip install -r tests/requirements.txt
 python tests/ui/check-jwt-auth.py http://localhost:8080
+python tests/ui/check-hold-submit.py http://localhost:8080
 python tests/ui/check-field-pickers.py http://localhost:8080
 python tests/ui/check-specimen-scene.py http://localhost:8080
 python tests/ui/check-map-interactions.py http://localhost:8080
@@ -38,3 +39,5 @@ docker compose -p paleo-test down
 ```
 
 Compose создаёт отдельную сеть и том `paleo-test_paleo_db`. Команда `down` останавливает тестовую установку и сохраняет том для разбора результатов. Основная установка продолжает работать на порту 8080.
+
+Проверка удержания перехватывает POST-запросы: проверяет отмену, клавиатуру, касания, ошибку и повтор, подтверждение успеха и переход к карточке без создания записей.

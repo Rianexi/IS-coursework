@@ -16,8 +16,10 @@ export function Submissions({account,directory,open,revision,reload}) {
   return <>
     <Header kicker="ПОЛЕВЫЕ СВЕДЕНИЯ" title="Новые находки" description={admin?'Рассмотрите поступившие сведения или внесите находку вручную.':'Передайте сведения администратору для регистрации в реестре.'}/>
     <Form key={selected?.id ?? 'new'} title={admin?(selected?'Регистрация по сообщению':'Регистрация находки'):'Сообщить о находке'}
-      button={admin?'Зарегистрировать':'Отправить администратору'} onSave={async f => {
-        const result = await api(admin?'/objects':'/submissions',{...f,submission:selected?.id})
+      holdToSubmit successLabel={admin?'Объект зарегистрирован':'Сведения отправлены'}
+      button={admin?'Зарегистрировать':'Отправить администратору'} onSave={f =>
+        api(admin?'/objects':'/submissions',{...f,submission:selected?.id})
+      } onSaved={result => {
         reload(); setSelected(null)
         if (admin) open(result.id)
       }}>

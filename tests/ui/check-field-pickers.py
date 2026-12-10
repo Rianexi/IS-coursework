@@ -103,7 +103,10 @@ with sync_playwright() as p:
             route.continue_()
 
     page.route('**/api/objects', intercept)
-    page.get_by_role('button', name='Зарегистрировать', exact=True).click()
+    page.get_by_role('button', name='Зарегистрировать', exact=True).focus()
+    page.keyboard.down('Space')
+    page.wait_for_timeout(1600)
+    page.keyboard.up('Space')
     expect(page.get_by_role('alert')).to_contain_text('Проверка формы завершена')
     assert payloads[0]['date'] == '2024-02-29', payloads
     assert payloads[0]['holder'] and payloads[0]['discoverer'], payloads
