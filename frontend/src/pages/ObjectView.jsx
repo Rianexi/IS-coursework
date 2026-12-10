@@ -7,7 +7,7 @@ import {Input} from '../components/Input.jsx'
 import {Form} from '../components/Form.jsx'
 import {Reveal} from '../components/Reveal.jsx'
 import {Header,Table,empty,status,wait} from '../components/PageElements.jsx'
-import {mediaTypes,membershipOptions} from '../domain/collection.js'
+import {mediaTypes,membershipOptions} from '../domain/businessRules.js'
 import {date,moment} from '../utils/format.js'
 import {useData} from '../hooks/useData.js'
 import {objectRules, isHttps, attachmentPayload} from '../domain/businessRules.js'
@@ -29,7 +29,7 @@ export function ObjectView({id,account,directory,mapsKey,open,back,revision,relo
   const state=useData('/objects/'+id,revision)
   const [tab,setTab]=useState('overview')
   const rules = objectRules(account, directory, state.data)
-  const {admin, museum, restorer, members, related, destination} = rules
+  const {admin, restorer, members, related, destination} = rules
   if (!state.data) return <><BackButton back={back}/>{wait(state)}</>
   const {object:o,movements,restorationRequests,restorations,changes,media,audit,fields}=state.data
   const editable=Object.entries(fields)

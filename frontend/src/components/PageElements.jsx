@@ -1,6 +1,6 @@
 import React from 'react'
 import {Archive, ScanLine} from 'lucide-react'
-import {statuses} from '../domain/collection.js'
+import {statuses} from '../domain/businessRules.js'
 import {Typewriter} from './Typewriter.jsx'
 import {pagePhrases, specimenPhrases} from '../domain/pageMotion.js'
 

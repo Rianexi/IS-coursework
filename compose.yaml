@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: paleontology_db
       POSTGRES_USER: paleo
-      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Run scripts/configure-local.ps1 or configure production secrets}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Run tools/configure-local.ps1 or configure production secrets}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U paleo -d paleontology_db"]
       interval: 3s
@@ -25,7 +25,7 @@ services:
       DB_RUNTIME_PASSWORD: ${DB_RUNTIME_PASSWORD:?Runtime database password is required}
       DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?Migration database password is required}
     volumes:
-      - ./scripts/db/roles.sql:/setup/roles.sql:ro
+      - ./deploy/postgres/roles.sql:/setup/roles.sql:ro
     command: ["psql", "-f", "/setup/roles.sql"]
   app:
     image: paleoregistry:local

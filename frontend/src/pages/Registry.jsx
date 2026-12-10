@@ -7,7 +7,7 @@ import {JellySlider} from '../components/JellySlider.jsx'
 import {Header, wait} from '../components/PageElements.jsx'
 import {Reveal} from '../components/Reveal.jsx'
 import {SpecimenResults} from '../components/SpecimenResults.jsx'
-import {objectStates, statuses} from '../domain/collection.js'
+import {objectStates, statuses} from '../domain/businessRules.js'
 import {useData} from '../hooks/useData.js'
 import {collectionQuery, finderOptions, formValues} from '../domain/businessRules.js'
 

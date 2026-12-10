@@ -7,3 +7,6 @@ frontend/dist/
 .env.*
 !.env.production.example
 .local/
+
+__pycache__/
+*.py[cod]

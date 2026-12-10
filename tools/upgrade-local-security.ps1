@@ -15,7 +15,7 @@ try {
         Set-Content -LiteralPath $backup -Encoding utf8
     if ($LASTEXITCODE -ne 0) { throw 'Backup failed; the database was not changed.' }
     $env:SECURITY_ADMIN_SECRET = $settings['DB_ADMIN_PASSWORD']
-    Get-Content (Join-Path $PSScriptRoot 'db/rotate-admin.sql') -Raw |
+    Get-Content (Join-Path $project 'deploy/postgres/rotate-admin.sql') -Raw |
         docker compose exec -T -e SECURITY_ADMIN_SECRET db psql -U paleo -d paleontology_db
     if ($LASTEXITCODE -ne 0) { throw 'Database administrator password rotation failed.' }
     Remove-Item Env:\SECURITY_ADMIN_SECRET

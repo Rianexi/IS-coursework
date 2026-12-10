@@ -1,4 +1,5 @@
-param([string]$Base = 'http://localhost:8080')
+# Creates fixtures: use an isolated demo database, as described in tests/README.md.
+param([string]$Base = 'http://127.0.0.1:58081')
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 function Login([string]$Login) {

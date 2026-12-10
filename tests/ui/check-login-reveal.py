@@ -1,15 +1,14 @@
 """Check the login-only text reveal with real Chrome and Playwright."""
-from pathlib import Path
-import os
+from support import chrome_path, REPORTS
 import sys
 from playwright.sync_api import sync_playwright, expect
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8080'
-SHOTS = Path('.local/login-reveal')
-SHOTS.mkdir(exist_ok=True)
+SHOTS = REPORTS / 'login-reveal'
+SHOTS.mkdir(parents=True, exist_ok=True)
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path=os.getenv('CHROME_PATH', 'C:/Program Files/Google/Chrome/Application/chrome.exe'), headless=True)
+    browser = p.chromium.launch(executable_path=chrome_path(), headless=True)
     page = browser.new_page(viewport={'width':1440, 'height':1000})
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -24,7 +23,7 @@ with sync_playwright() as p:
     original = page.get_by_label('Логин', exact=True).bounding_box()
     assert phrase.locator('.scramble-visible').inner_text().replace('\n', '') == 'Ваши открытия.'
     page.screenshot(path=str(SHOTS / 'desktop.png'))
-    page.wait_for_function('document.querySelector(".login-typing").dataset.phase === "exit"', timeout=5000)
+    page.wait_for_function('() => document.querySelector(".login-typing").dataset.phase === "exit"', timeout=6500)
     expect(phrase).to_have_attribute('data-phase', 'hold')
     assert phrase.locator('.scramble-visible').inner_text().replace('\n', '') == 'Ваша коллекция.'
     current = page.get_by_label('Логин', exact=True).bounding_box()

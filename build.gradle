@@ -8,6 +8,7 @@ version = '1.0.0'
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 repositories { mavenCentral() }
 ext['postgresql.version'] = '42.7.15'
+configurations { mockitoAgent }
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-security'
@@ -17,8 +18,13 @@ dependencies {
     implementation 'org.postgresql:postgresql'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+    mockitoAgent('org.mockito:mockito-core') { transitive = false }
 }
-tasks.named('test') { useJUnitPlatform() }
+tasks.named('test') {
+    useJUnitPlatform()
+    // Avoid runtime self-attachment, which restricted JDK environments can block.
+    jvmArgs "-javaagent:${configurations.mockitoAgent.asPath}"
+}
 tasks.register('securityInventory') {
     doLast {
         def modules = configurations.runtimeClasspath.incoming.resolutionResult.allComponents

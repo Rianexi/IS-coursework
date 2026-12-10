@@ -1,6 +1,6 @@
 """Destructive fixtures: run only against an isolated demo test database.
 
-python scripts/check-security.py http://localhost:58081
+python tests/api/check-security.py http://localhost:58081
 Creates and disables its own temporary user; never changes the demo accounts.
 """
 import sys

@@ -63,7 +63,7 @@ try {
     }
     $env:PGHOST='127.0.0.1'; $env:PGPORT="$DbPort"; $env:PGDATABASE='postgres'; $env:PGUSER='paleo'
     $env:PGPASSWORD=(Get-Content -LiteralPath $passwordFile -Raw).Trim()
-    psql -f (Join-Path $PSScriptRoot 'db/roles.sql')
+    psql -f (Join-Path $project 'deploy/postgres/roles.sql')
     if ($LASTEXITCODE) { throw 'Не удалось настроить отдельные роли PostgreSQL.' }
     Remove-Item Env:\PGPASSWORD
     $env:DB_URL = "jdbc:postgresql://127.0.0.1:$DbPort/postgres"

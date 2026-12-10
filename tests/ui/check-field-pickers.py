@@ -1,16 +1,15 @@
 """Browser checks for styled form controls. Requires Playwright and local Chrome.
 
-Run against the demo site: python scripts/check-field-pickers.py http://localhost:8080
+Run against the demo site: python tests/ui/check-field-pickers.py http://localhost:8080
 Creation requests are intercepted so this check does not add database records.
 """
-from pathlib import Path
-import os
+from support import chrome_path, REPORTS
 import re
 import sys
 from playwright.sync_api import sync_playwright, expect
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8080'
-SHOTS = Path('.local/picker-check')
+SHOTS = REPORTS / 'picker-check'
 SHOTS.mkdir(parents=True, exist_ok=True)
 
 
@@ -30,7 +29,7 @@ def select(page, label, index=1):
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path=os.getenv('CHROME_PATH', 'C:/Program Files/Google/Chrome/Application/chrome.exe'), headless=True)
+    browser = p.chromium.launch(executable_path=chrome_path(), headless=True)
     page = browser.new_page(viewport={'width': 1440, 'height': 1100})
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))

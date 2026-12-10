@@ -1,7 +1,8 @@
-"""Run against a running site: python scripts/check-map-interactions.py URL.
+"""Run against a running site: python tests/ui/check-map-interactions.py URL.
 
 Requires Playwright and Chrome; MAP_TEST_USER / MAP_TEST_PASSWORD override demo login.
 """
+from support import chrome_path
 import os
 import sys
 from playwright.sync_api import sync_playwright, expect
@@ -42,7 +43,7 @@ def map_position(page):
 
 with sync_playwright() as p:
     browser = p.chromium.launch(
-        executable_path=os.getenv('CHROME_PATH', 'C:/Program Files/Google/Chrome/Application/chrome.exe'),
+        executable_path=chrome_path(),
         headless=True,
     )
     errors = []

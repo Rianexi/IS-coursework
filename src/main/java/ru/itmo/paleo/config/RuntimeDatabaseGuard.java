@@ -18,7 +18,7 @@ class RuntimeDatabaseGuard implements InitializingBean {
             from pg_roles where rolname=current_user
             """, Boolean.class);
         if (!Boolean.FALSE.equals(unsafe)) {
-            throw new IllegalStateException("Runtime database account must have limited privileges. Run scripts/db/roles.sql and configure separate migration credentials.");
+            throw new IllegalStateException("Runtime database account must have limited privileges. Run deploy/postgres/roles.sql and configure separate migration credentials.");
         }
     }
 }

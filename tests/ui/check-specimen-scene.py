@@ -1,12 +1,12 @@
 """Check both interactive specimen scenes without changing database records."""
-from pathlib import Path
+from support import chrome_path, REPORTS
 import sys
 from playwright.sync_api import sync_playwright, expect
 
 BASE=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8080'
-out=Path('.local/specimen-check'); out.mkdir(exist_ok=True)
+out=REPORTS / 'specimen-check'; out.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='C:/Program Files/Google/Chrome/Application/chrome.exe',headless=True)
+    browser=p.chromium.launch(executable_path=chrome_path(),headless=True)
     page=browser.new_page(viewport={'width':1440,'height':1000})
     errors=[]; page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(BASE,wait_until='networkidle')

@@ -3,7 +3,7 @@ import {api} from '../api/client.js'
 import {Input} from '../components/Input.jsx'
 import {Form} from '../components/Form.jsx'
 import {Header,Table} from '../components/PageElements.jsx'
-import {roles,types} from '../domain/collection.js'
+import {roles,types} from '../domain/businessRules.js'
 
 export function Directory({directory,reload}) {
   const [org,setOrg]=useState(null)

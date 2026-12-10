@@ -1,14 +1,13 @@
 """Check real WebGL motion, pause, mobile layout and login in Chrome."""
+from support import chrome_path, REPORTS
 from io import BytesIO
-from pathlib import Path
-import os
 import sys
 from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import sync_playwright, expect
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8080'
-SHOTS = Path('.local/liquid-backdrop')
-SHOTS.mkdir(exist_ok=True)
+SHOTS = REPORTS / 'liquid-backdrop'
+SHOTS.mkdir(parents=True, exist_ok=True)
 
 
 def difference(a, b):
@@ -17,7 +16,7 @@ def difference(a, b):
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path=os.getenv('CHROME_PATH', 'C:/Program Files/Google/Chrome/Application/chrome.exe'), headless=True)
+    browser = p.chromium.launch(executable_path=chrome_path(), headless=True)
     page = browser.new_page(viewport={'width':1440,'height':1000})
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
