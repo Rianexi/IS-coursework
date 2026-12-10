@@ -1,5 +1,6 @@
 import React, {useRef, useState} from 'react'
 import {Check, ChevronDown, LoaderCircle} from 'lucide-react'
+import {ErrorMessage, animateInvalid} from './ErrorMessage.jsx'
 import {HoldSubmitButton} from './HoldSubmitButton.jsx'
 import {formValues, validateFields} from '../domain/businessRules.js'
 
@@ -7,19 +8,21 @@ export function Form({onSave, children, title, button = 'Сохранить', co
   const formRef = useRef(null), saving = useRef(false)
   const [pending,setPending] = useState(false)
   const [message,setMessage] = useState('')
+  const [failure, setFailure] = useState(0)
+  function showError(text) { setMessage(text); setFailure(n => n + 1) }
   const [success,setSuccess] = useState('')
   async function submit(form) {
     if (saving.current || !form.reportValidity()) return null
     const fields = formValues(form)
     const invalid = validateFields(fields, form)
-    if (invalid) { setMessage(invalid); setSuccess(''); return null }
+    if (invalid) { showError(invalid); setSuccess(''); return null }
     saving.current = true
     setPending(true); setMessage(''); setSuccess('')
     try { const result = await onSave(fields); setSuccess(holdToSubmit ? '' : 'Сохранено'); return {result} }
-    catch (err) { setMessage(err.message); return null }
+    catch (err) { showError(err.message); return null }
     finally { saving.current = false; setPending(false) }
   }
-  const content = <form ref={formRef} className="form" aria-busy={pending} onSubmit={async e => {
+  const content = <form ref={formRef} noValidate onInvalidCapture={event => { event.preventDefault(); animateInvalid(event.target) }} className="form" aria-busy={pending} onSubmit={async e => {
     e.preventDefault()
     if (holdToSubmit) return
     const outcome = await submit(e.currentTarget)
@@ -30,7 +33,7 @@ export function Form({onSave, children, title, button = 'Сохранить', co
       {pending && <LoaderCircle className="spinner" size={17} aria-hidden="true"/>}
       {pending?'Подождите…':button}
     </button>}
-    {message && <span role="alert" className="error">{message}</span>}
+    {message && <ErrorMessage key={failure}>{message}</ErrorMessage>}
     {success && <span role="status" className="success"><Check size={17} aria-hidden="true"/>{success}</span>}</div>
   </form>
   return collapsible ? <details className="action"><summary>{title}<ChevronDown size={18} aria-hidden="true"/></summary>{content}</details> :

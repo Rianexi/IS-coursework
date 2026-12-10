@@ -1,0 +1,8 @@
+.error-message { display: flex; align-items: flex-start; gap: 8px; line-height: 1.5; transform-origin: left top; }
+.error-message > svg { flex: 0 0 auto; margin-top: 2px; }
+.error-message > span { min-width: 0; overflow-wrap: anywhere; }
+.error-message.error { padding: 10px 12px; border: 1px solid #ffb3af35; background: #ffb3af0b; border-radius: var(--radius); }
+.error-message.field-error { font-size: .76rem; margin-top: 6px; color: var(--negative); font-weight: 400; }
+.error-message.field-error > svg { width: 13px; height: 13px; }
+input[aria-invalid=true], textarea[aria-invalid=true], .picker-trigger[aria-invalid=true] { border-color: var(--negative); box-shadow: 0 0 0 3px #ffb3af0b; }
+input, textarea, .picker-trigger { transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease; }

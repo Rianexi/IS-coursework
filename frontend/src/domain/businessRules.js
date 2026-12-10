@@ -73,3 +73,15 @@ export function objectRules(account, directory, data) {
     canReview:r=>admin && r.status==='CREATED',
     restorers:membershipOptions(members.filter(m=>m.role==='RESTORER' && m.organization_id!==object?.current_organization_id))}
 }
+
+export function fieldError(field) {
+  const validity = field.validity
+  if (validity.valueMissing) return 'Заполните это поле.'
+  if (validity.typeMismatch) return 'Проверьте формат значения.'
+  if (validity.rangeUnderflow) return 'Минимальное значение: ' + field.min
+  if (validity.rangeOverflow) return 'Максимальное значение: ' + field.max
+  if (validity.tooShort) return 'Не менее ' + field.minLength + ' символов.'
+  if (validity.tooLong) return 'Не более ' + field.maxLength + ' символов.'
+  if (validity.stepMismatch || validity.badInput) return 'Введите допустимое число.'
+  return 'Проверьте значение поля.'
+}

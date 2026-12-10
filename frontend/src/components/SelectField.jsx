@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useId, useRef, useState} from 'react'
 import {Check, ChevronDown} from 'lucide-react'
+import {ErrorMessage} from './ErrorMessage.jsx'
 import {FieldPopover} from './FieldPopover.jsx'
 import {useFieldValue} from '../hooks/useFieldValue.js'
 import './field-pickers.css'
@@ -61,7 +62,7 @@ export function SelectField({name, label, options, optional, initial, placeholde
       data-placeholder={!value} onClick={() => open ? close() : show()} onKeyDown={keydown}>
       <span>{entries[selected][1]}</span><ChevronDown size={16} aria-hidden="true"/>
     </button>
-    {invalid && <span id={id + '-error'} className="field-error">Выберите значение из списка.</span>}
+    {invalid && <ErrorMessage id={id + '-error'} className="field-error">Выберите значение из списка.</ErrorMessage>}
     {open && <FieldPopover anchor={trigger} onClose={close} className="select-popover"
       id={id + '-list'} role="listbox" aria-labelledby={id + '-label'}>
       <div ref={menu}>{entries.map(([key, text], index) => <div key={key} role="option"

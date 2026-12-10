@@ -1,3 +1,4 @@
+import {ErrorMessage} from './ErrorMessage.jsx'
 import React from 'react'
 import {Archive, ScanLine} from 'lucide-react'
 import {statuses} from '../domain/businessRules.js'
@@ -34,7 +35,7 @@ export function empty(text) {
 export const status = s => <span className={'status '+s}>{statuses[s] || s}</span>
 
 export function wait(state) {
-  return state.error ? <p role="alert" className="notice">{state.error}</p> :
+  return state.error ? <ErrorMessage className="notice">{state.error}</ErrorMessage> :
     <div className="skeleton" role="status"><span className="sr-only">Загрузка…</span>
       <span/><span/><span/>
     </div>

@@ -1,3 +1,4 @@
+import {ErrorMessage} from '../components/ErrorMessage.jsx'
 import React, {useEffect, useRef, useState} from 'react'
 import {AnimatePresence} from 'motion/react'
 import {api} from '../api/client.js'
@@ -47,7 +48,7 @@ export function App() {
     if (session) main.current?.focus({preventScroll: true})
   }, [session, page, detail])
   if (session === undefined) return <div className="loading" role="status"><Brand/>Загрузка реестра…</div>
-  if (!session) return <>{error && <p role="alert" className="notice">{error}</p>}<Login done={load}/></>
+  if (!session) return <>{error && <ErrorMessage className="notice">{error}</ErrorMessage>}<Login done={load}/></>
   const {account,mapsKey} = session
   const admin = isAdmin(account)
   const nav = navigation(account)
@@ -65,7 +66,7 @@ export function App() {
     <a className="skip-link" href="#main">К содержимому</a>
     <Sidebar {...{account, nav, page, route, logout}}/>
     <main className="main" id="main" ref={main} tabIndex={-1}>
-      {error && <p role="alert" className="notice">{error}</p>}
+      {error && <ErrorMessage className="notice">{error}</ErrorMessage>}
       <AnimatePresence mode="wait" initial={false}>
       <Reveal key={detail ? 'object-' + detail : page} className="page-content">
       {detail ? <ObjectView key={detail} id={detail} open={open} back={() => setDetail(null)} {...{account,directory,mapsKey,revision,reload}}/> :

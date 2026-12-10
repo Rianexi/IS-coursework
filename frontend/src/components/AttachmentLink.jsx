@@ -1,3 +1,4 @@
+import {ErrorMessage} from './ErrorMessage.jsx'
 import React, {useState} from 'react'
 import {downloadAttachment} from '../api/client.js'
 
@@ -11,5 +12,5 @@ export function AttachmentLink({path, filename}) {
     try { await downloadAttachment(path, filename) }
     catch (failure) { setError(failure.message) }
     finally { setPending(false) }
-  }}>{filename} {pending ? '…' : '↓'}</a>{error && <span role="alert" className="error">{error}</span>}</>
+  }}>{filename} {pending ? '…' : '↓'}</a>{error && <ErrorMessage>{error}</ErrorMessage>}</>
 }

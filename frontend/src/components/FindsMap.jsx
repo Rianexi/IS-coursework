@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react'
 import {ArrowUpRight, Focus, LoaderCircle, MapPin, RotateCcw} from 'lucide-react'
 import {loadYandexMaps, escapeMapText} from '../api/yandex.js'
+import {ErrorMessage} from './ErrorMessage.jsx'
 import {JellySlider} from './JellySlider.jsx'
 import {attachMapMouseDrag} from './mapMouseDrag.js'
 import './finds-map.css'
@@ -120,8 +121,8 @@ export function FindsMap({items, mapsKey, open, withZoom = false}) {
       </div>}
       {fallback && <div className="map-message" role="status">
         <MapPin size={24} aria-hidden="true"/>
-        <p>{mapsKey ? 'Карта временно недоступна. Координаты и ссылки на находки доступны ниже.' :
-          'Для встроенной карты требуется ключ Яндекс Карт.'}</p>
+        <ErrorMessage className="map-error">{mapsKey ? 'Карта временно недоступна. Координаты и ссылки на находки доступны ниже.' :
+          'Для встроенной карты требуется ключ Яндекс Карт.'}</ErrorMessage>
         {mapsKey && <button className="secondary" onClick={() => setRetry(value => value + 1)}>
           <RotateCcw size={16} aria-hidden="true"/>Повторить загрузку
         </button>}

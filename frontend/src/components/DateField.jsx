@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useId, useRef, useState} from 'react'
 import {CalendarDays, ChevronLeft, ChevronRight} from 'lucide-react'
+import {ErrorMessage} from './ErrorMessage.jsx'
 import {FieldPopover} from './FieldPopover.jsx'
 import {useFieldValue} from '../hooks/useFieldValue.js'
 import './field-pickers.css'
@@ -78,7 +79,7 @@ export function DateField({name, label, initial, optional, min, max, disabled, .
       <span>{value ? fromIso(value).toLocaleDateString('ru-RU') : 'Выберите дату'}</span>
       <CalendarDays size={18} aria-hidden="true"/>
     </button>
-    {invalid && <span id={id + '-error'} className="field-error">Выберите допустимую дату.</span>}
+    {invalid && <ErrorMessage id={id + '-error'} className="field-error">Выберите допустимую дату.</ErrorMessage>}
     {open && <FieldPopover anchor={trigger} onClose={close} className="calendar-popover"
       id={id + '-calendar'} role="dialog" aria-label={label + ' — календарь'}>
       <div ref={panel}>
