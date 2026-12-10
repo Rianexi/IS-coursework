@@ -34,6 +34,10 @@ if (!$Java) {
     throw 'Для запуска нужна Java 21 или новее. Укажите JAVA_HOME или передайте путь к java.exe через -Java.'
 }
 
+if (!(Test-Path (Join-Path $project '.env')) -or !(Select-String -LiteralPath (Join-Path $project '.env') -Pattern '^JWT_SECRET=.+$' -Quiet)) {
+    & (Join-Path $PSScriptRoot 'configure-local.ps1')
+}
+
 $local = Join-Path $project '.local'
 $cluster = Join-Path $local 'demo-db'
 $passwordFile = Join-Path $local 'demo-db.password'

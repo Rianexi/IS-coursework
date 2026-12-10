@@ -11,6 +11,7 @@ if (Test-Path -LiteralPath $path) {
 foreach ($key in @('DB_ADMIN_PASSWORD','DB_RUNTIME_PASSWORD','DB_MIGRATION_PASSWORD')) {
     if (!$values[$key]) { $values[$key] = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)) }
 }
+if (!$values['JWT_SECRET']) { $values['JWT_SECRET'] = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)) }
 $values['APP_PROFILE'] = 'local'
 $values['DEMO_DATA'] = 'true'
 $content = ($values.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join "`n"

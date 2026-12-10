@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test src/domain/*.test.mjs",
+    "test": "node --test src/domain/*.test.mjs src/api/*.test.mjs",
     "dev": "vite",
     "build": "vite build"
   },

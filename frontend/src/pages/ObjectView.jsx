@@ -2,6 +2,7 @@ import React, {useState} from 'react'
 import {ArrowLeft, ArrowLeftRight, ClipboardList, FileText, History, Paperclip, Wrench} from 'lucide-react'
 import {api} from '../api/client.js'
 import {Audit} from '../components/Audit.jsx'
+import {AttachmentLink} from '../components/AttachmentLink.jsx'
 import {FindsMap} from '../components/FindsMap.jsx'
 import {Input} from '../components/Input.jsx'
 import {Form} from '../components/Form.jsx'
@@ -139,7 +140,7 @@ export function ObjectView({id,account,directory,mapsKey,open,back,revision,relo
         {restorer && <Input label="Реставрация" name="restoration" options={related.map(r=>[r.id,'Работа №'+r.id+' · '+r.laboratory])}/>}
       </Form>}
       <Table headers={['Материал','Добавлен','Реставрация']} rows={media.map(m=>[m.id,
-        m.original_name?<a href={'/api/objects/'+id+'/attachments/'+m.id}>{m.original_name} ↓</a>:
+        m.original_name?<AttachmentLink path={'/objects/'+id+'/attachments/'+m.id} filename={m.original_name}/>:
         isHttps(m.file_url)?<a href={m.file_url} target="_blank" rel="noreferrer">{mediaTypes[m.media_type]} ↗</a>:m.file_url,
         moment(m.uploaded_at),m.restoration_id])}/>
     </section>}

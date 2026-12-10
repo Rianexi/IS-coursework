@@ -14,6 +14,7 @@ npm --prefix frontend run build
 
 ```powershell
 python -m pip install -r tests/requirements.txt
+python tests/ui/check-jwt-auth.py http://localhost:8080
 python tests/ui/check-field-pickers.py http://localhost:8080
 python tests/ui/check-specimen-scene.py http://localhost:8080
 python tests/ui/check-map-interactions.py http://localhost:8080
@@ -32,6 +33,7 @@ Remove-Item Env:\APP_PORT
 # Дождитесь готовности приложения на порту 58081.
 pwsh -File tests/api/smoke.ps1 -Base http://127.0.0.1:58081
 python tests/api/check-security.py http://127.0.0.1:58081
+python tests/api/check-jwt.py http://127.0.0.1:58081
 docker compose -p paleo-test down
 ```
 

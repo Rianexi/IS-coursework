@@ -10,3 +10,4 @@ frontend/dist/
 
 __pycache__/
 *.py[cod]
+/sdacha.md

@@ -4,7 +4,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import java.time.Clock;
-import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -15,14 +14,20 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.context.NullSecurityContextRepository;
+import ru.itmo.paleo.security.JwtTokens;
+import ru.itmo.paleo.security.JwtAuthenticationFilter;
+import ru.itmo.paleo.security.TokenCookies;
+import ru.itmo.paleo.service.AuthenticationService;
 import ru.itmo.paleo.repository.AccountRepository;
 
 @Configuration
 @org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 class SecurityConfiguration {
     @Bean PasswordEncoder passwords() { return new BCryptPasswordEncoder(12); }
-    @Bean LoginAttemptLimiter loginAttempts() { return new LoginAttemptLimiter(Clock.systemUTC()); }
+    @Bean Clock authClock() { return Clock.systemUTC(); }
+    @Bean LoginAttemptLimiter loginAttempts(Clock clock) { return new LoginAttemptLimiter(clock); }
 
     @Bean UserDetailsService users(AccountRepository accounts) {
         return login -> accounts.findByLogin(login)
@@ -30,19 +35,21 @@ class SecurityConfiguration {
             .orElseThrow(() -> new UsernameNotFoundException(login));
     }
 
-    @Bean SecurityFilterChain security(HttpSecurity http, AccountRepository accounts, LoginAttemptLimiter limiter,
-        @Value("${app.security.require-https:false}") boolean requireHttps,
-        @Value("${app.security.session-max-age-seconds:28800}") long maxAge) throws Exception {
+    @Bean SecurityFilterChain security(HttpSecurity http, LoginAttemptLimiter limiter,
+        AuthenticationService authentication, JwtTokens jwt, TokenCookies cookies,
+        @Value("${app.security.require-https:false}") boolean requireHttps) throws Exception {
         if (requireHttps) http.redirectToHttps(org.springframework.security.config.Customizer.withDefaults());
+        var csrf = new CookieCsrfTokenRepository();
+        csrf.setCookieCustomizer(cookie -> cookie.httpOnly(true).secure(cookies.secure()).sameSite("Strict").path("/"));
         return http
-            .authorizeHttpRequests(r -> r.requestMatchers("/", "/index.html", "/assets/**", "/api/csrf").permitAll()
+            .authorizeHttpRequests(r -> r.requestMatchers("/", "/index.html", "/assets/**", "/api/csrf", "/api/refresh").permitAll()
                 .anyRequest().authenticated())
-            .csrf(c -> c.csrfTokenRepository(new HttpSessionCsrfTokenRepository()))
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                .sessionFixation(fixation -> fixation.changeSessionId()))
+            .csrf(c -> c.csrfTokenRepository(csrf))
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .securityContext(context -> context.securityContextRepository(new NullSecurityContextRepository()))
             .requestCache(cache -> cache.disable())
             .addFilterBefore(new LoginRateLimitFilter(limiter), UsernamePasswordAuthenticationFilter.class)
-            .addFilterBefore(new SessionVersionFilter(accounts, Duration.ofSeconds(maxAge)), AuthorizationFilter.class)
+            .addFilterBefore(new JwtAuthenticationFilter(jwt, authentication, cookies), AuthorizationFilter.class)
             .headers(headers -> headers
                 .referrerPolicy(policy -> policy.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                 .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'; "
@@ -52,10 +59,24 @@ class SecurityConfiguration {
                     + "worker-src 'self' blob:; frame-src https://*.yandex.ru; object-src 'none'; base-uri 'self'; "
                     + "form-action 'self'; frame-ancestors 'none'")))
             .formLogin(f -> f.loginProcessingUrl("/api/login")
-                .successHandler((q,s,a) -> s.setStatus(204))
-                .failureHandler((q,s,e) -> s.sendError(401)).permitAll())
-            .logout(l -> l.logoutUrl("/api/logout").logoutSuccessHandler((q,s,a) -> s.setStatus(204)))
-            .exceptionHandling(e -> e.authenticationEntryPoint((q,s,x) -> s.sendError(401)))
+                .successHandler((request,response,verified) -> {
+                    var principal = (AccountPrincipal) verified.getPrincipal();
+                    var tokens = authentication.login(principal.accountId(), principal.authVersion());
+                    cookies.write(response, tokens.accessToken(), tokens.refreshToken(), tokens.accessExpiry(), tokens.refreshExpiry());
+                    response.setStatus(204);
+                })
+                .failureHandler((q,s,e) -> securityError(s, 401)).permitAll())
+            .logout(logout -> logout.disable())
+            .exceptionHandling(e -> e.authenticationEntryPoint((q,s,x) -> securityError(s, 401))
+                .accessDeniedHandler((q,s,x) -> securityError(s, 403)))
             .build();
     }
+
+    private void securityError(jakarta.servlet.http.HttpServletResponse response, int status) throws java.io.IOException {
+        response.setStatus(status);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write(status == 401 ? "{\"message\":\"Войдите в систему или проверьте логин и пароль\"}"
+            : "{\"message\":\"Недостаточно прав или неверный CSRF-токен\"}");
+    }
+
 }

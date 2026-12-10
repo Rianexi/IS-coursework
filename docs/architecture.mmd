@@ -62,3 +62,21 @@ DiscoveryRepository ..> PostgreSQL : PL/pgSQL
 MovementRepository ..> PostgreSQL : PL/pgSQL
 RestorationRepository ..> PostgreSQL : SQL
 ChangeRequestRepository ..> PostgreSQL : SQL
+
+class AuthController
+class AuthenticationService
+class JwtAuthenticationFilter
+class JwtTokens
+class TokenCookies
+class AuthTokenRepository
+App ..> AuthController : JWT cookie / refresh / CSRF
+SecurityConfiguration --> JwtAuthenticationFilter
+SecurityConfiguration --> AuthenticationService
+JwtAuthenticationFilter --> JwtTokens : verify signature
+JwtAuthenticationFilter --> AuthenticationService : check revocation
+AuthController --> AuthenticationService : refresh / logout
+AuthController --> TokenCookies
+AuthenticationService --> JwtTokens : issue access JWT
+AuthenticationService --> AuthTokenRepository
+AuthenticationService --> AccountRepository
+AuthTokenRepository ..> PostgreSQL : token families and refresh hashes

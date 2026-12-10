@@ -26,6 +26,16 @@ export function App() {
     try { setSession(await api('/me')) }
     catch (err) { setSession(null); if (err.status !== 401) setError(err.message) }
   }
+  useEffect(() => {
+    function expire() {
+      setSession(null)
+      setDirectory({memberships:[],organizations:[],accounts:[]})
+      setDetail(null)
+      setPage('registry')
+    }
+    window.addEventListener('paleo-auth-expired', expire)
+    return () => window.removeEventListener('paleo-auth-expired', expire)
+  }, [])
   useEffect(() => { load() },[])
   useEffect(() => {
     if (!session) return

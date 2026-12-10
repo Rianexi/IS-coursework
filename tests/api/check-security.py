@@ -49,19 +49,23 @@ with sync_playwright() as p:
     assert post(admin,'/directory/account',fields).status==200
     assert first.get('/api/me').status==401
     assert second.get('/api/me').status==401
+    assert post(first,'/refresh',{}).status==401
+    assert post(second,'/refresh',{}).status==401
     new=client()
     assert login(new,login_name,'InitialPassword2026!').status==401
     assert login(new,login_name,fields['password']).status==204
-    print('PASS: password change revokes both sessions and accepts only the new password')
+    print('PASS: password change revokes both token families and accepts only the new password')
     fields.update(password='',role='PALEONTOLOGIST')
     assert post(admin,'/directory/account',fields).status==200
     assert new.get('/api/me').status==401
+    assert post(new,'/refresh',{}).status==401
     assert login(new,login_name,'ChangedPassword2026!').status==204
     fields.update(active=False)
     assert post(admin,'/directory/account',fields).status==200
     assert new.get('/api/me').status==401
+    assert post(new,'/refresh',{}).status==401
     assert login(new,login_name,'ChangedPassword2026!').status==401
-    print('PASS: role change and account blocking revoke existing sessions')
+    print('PASS: role change and account blocking revoke existing tokens')
 
     probe=client()
     csrf=probe.get('/api/csrf').json()
