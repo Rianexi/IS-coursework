@@ -1,5 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react'
+import {AnimatePresence} from 'motion/react'
 import {api} from '../api/client.js'
+import {navigation, isAdmin} from '../domain/businessRules.js'
 import {Brand} from '../components/PageElements.jsx'
 import {Reveal} from '../components/Reveal.jsx'
 import {Sidebar} from '../components/Sidebar.jsx'
@@ -9,7 +11,6 @@ import {Login} from '../pages/Login.jsx'
 import {ObjectView} from '../pages/ObjectView.jsx'
 import {Registry} from '../pages/Registry.jsx'
 import {Submissions} from '../pages/Submissions.jsx'
-import {pages} from './navigation.js'
 
 export function App() {
   const [session,setSession] = useState(undefined)
@@ -38,9 +39,8 @@ export function App() {
   if (session === undefined) return <div className="loading" role="status"><Brand/>Загрузка реестра…</div>
   if (!session) return <>{error && <p role="alert" className="notice">{error}</p>}<Login done={load}/></>
   const {account,mapsKey} = session
-  const admin = account.role === 'ADMIN'
-  const nav = ['registry','map', ...(admin || account.role==='PALEONTOLOGIST'?['submissions']:[]),
-    ...(admin?['movements','directory','audit']:[])]
+  const admin = isAdmin(account)
+  const nav = navigation(account)
   function route(target) { setDetail(null); setPage(target); setError(''); window.scrollTo({top:0}) }
   function open(id) { setDetail(id); window.scrollTo({top:0}) }
   async function logout() {
@@ -55,10 +55,8 @@ export function App() {
     <a className="skip-link" href="#main">К содержимому</a>
     <Sidebar {...{account, nav, page, route, logout}}/>
     <main className="main" id="main" ref={main} tabIndex={-1}>
-      <div className="workspace-header">
-        <span>Рабочее пространство</span><span aria-hidden="true">/</span><strong>{pages[page]}</strong>
-      </div>
       {error && <p role="alert" className="notice">{error}</p>}
+      <AnimatePresence mode="wait" initial={false}>
       <Reveal key={detail ? 'object-' + detail : page} className="page-content">
       {detail ? <ObjectView key={detail} id={detail} open={open} back={() => setDetail(null)} {...{account,directory,mapsKey,revision,reload}}/> :
         (page==='registry'||page==='map') ? <Registry key={page} {...{page,directory,mapsKey,open,revision,admin}}
@@ -67,6 +65,7 @@ export function App() {
         page==='directory' ? <Directory {...{directory,reload}}/> :
         <Activity {...{page,open,revision}}/>}
       </Reveal>
+      </AnimatePresence>
     </main>
   </div>
 }

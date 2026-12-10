@@ -10,6 +10,7 @@ import {Header,Table,empty,status,wait} from '../components/PageElements.jsx'
 import {mediaTypes,membershipOptions} from '../domain/collection.js'
 import {date,moment} from '../utils/format.js'
 import {useData} from '../hooks/useData.js'
+import {objectRules, isHttps, attachmentPayload} from '../domain/businessRules.js'
 
 const tabs = [
   ['overview', 'Сведения', FileText],
@@ -27,21 +28,17 @@ function BackButton({back}) {
 export function ObjectView({id,account,directory,mapsKey,open,back,revision,reload}) {
   const state=useData('/objects/'+id,revision)
   const [tab,setTab]=useState('overview')
-  const admin=account.role==='ADMIN', museum=account.role==='MUSEUM_EMPLOYEE', restorer=account.role==='RESTORER'
-  const members=directory.memberships.filter(m=>m.active)
-  const own=new Set(account.memberships.map(m=>m.id))
-  const orgs=new Set(account.memberships.map(m=>m.organization_id))
+  const rules = objectRules(account, directory, state.data)
+  const {admin, museum, restorer, members, related, destination} = rules
   if (!state.data) return <><BackButton back={back}/>{wait(state)}</>
   const {object:o,movements,restorationRequests,restorations,changes,media,audit,fields}=state.data
   const editable=Object.entries(fields)
-  const destination=membershipOptions(members.filter(m=>m.organization_id!==o.current_organization_id))
   const action=(name,title,body,defaults={})=><Form key={name+'-'+(defaults.id??'')} title={title} collapsible onSave={async f=>{
     await api('/objects/'+id+'/'+name,{...f,...defaults}); reload()
   }}>{body}</Form>
   const reason=<Input label="Причина" name="reason" area/>
   const field=<><Input label="Поле" name="field" options={editable}/><Input label="Новое значение" name="value" area/>
     <small>Формат даты ГГГГ-ММ-ДД. Координаты вводятся через запятую.</small></>
-  const related=restorations.filter(r=>own.has(r.restorer_user_organization_id))
   return <><BackButton back={back}/>
     <Header kicker={o.inventory_number} title={o.name} description={o.taxon}>{status(o.status)}</Header>
     <nav className="tabs" aria-label="Разделы карточки">{tabs.filter(([t])=>t!=='audit'||admin).map(([t,label, Icon])=>
@@ -73,21 +70,20 @@ export function ObjectView({id,account,directory,mapsKey,open,back,revision,relo
           <div><dt>Отправитель</dt><dd>{v.source_employee}</dd></div><div><dt>Получатель</dt><dd>{v.receiver||v.destination_employee}</dd></div>
           <div><dt>Инициатор</dt><dd>{v.initiator}</dd></div><div><dt>Отправлено</dt><dd>{moment(v.sent_at)}</dd></div>
           <div><dt>Получено</dt><dd>{moment(v.received_at)}</dd></div></dl>
-        {v.status==='CREATED' && (admin || own.has(v.source_user_organization_id) || v.source===o.current_organization && orgs.has(o.current_organization_id)) &&
+        {rules.canSend(v) &&
           action('send','Подтвердить отправку',null,{id:v.id})}
-        {v.status==='IN_TRANSIT' && (own.has(v.destination_user_organization_id) ||
-          account.memberships.some(m=>m.organization===v.destination)) && action('receive','Подтвердить получение',null,{id:v.id})}
+        {rules.canReceive(v) && action('receive','Подтвердить получение',null,{id:v.id})}
       </article>)}</div>
     </section>}
     {tab==='restoration' && <>
       <section className="panel"><h2>Запросы на реставрацию</h2>
-        {(admin || museum && orgs.has(o.current_organization_id)) && action('request-restoration','Запросить реставрацию',reason)}
+        {rules.canRequest && action('request-restoration','Запросить реставрацию',reason)}
         {restorationRequests.length===0 && empty('Запросов пока нет.')}
         <div className="history">{restorationRequests.map(r=><article key={r.id}>
           <div className="section-head"><h3>Запрос №{r.id}</h3>{status(r.status)}</div><p>{r.reason}</p><small>{moment(r.created_at)}</small>
-          {admin && r.status==='CREATED' && <>
+          {rules.canReview(r) && <>
             {action('approve-restoration','Назначить реставратора и оформить передачу',
-              <Input label="Реставратор и лаборатория" name="restorer" options={membershipOptions(members.filter(m=>m.role==='RESTORER' && m.organization_id!==o.current_organization_id))}/>,{id:r.id})}
+              <Input label="Реставратор и лаборатория" name="restorer" options={rules.restorers}/>,{id:r.id})}
             {action('reject-restoration','Отклонить запрос',null,{id:r.id})}
           </>}
         </article>)}</div>
@@ -99,21 +95,21 @@ export function ObjectView({id,account,directory,mapsKey,open,back,revision,relo
           <dl className="compact"><div><dt>Реставратор</dt><dd>{r.restorer}</dd></div><div><dt>Верификация</dt><dd>{moment(r.verified_at)}</dd></div>
             <div><dt>Исходное состояние</dt><dd>{r.initial_condition}</dd></div><div><dt>Проведённые работы</dt><dd>{r.performed_work||'—'}</dd></div>
             <div><dt>Результат</dt><dd>{r.result||'—'}</dd></div><div><dt>Завершено</dt><dd>{moment(r.completed_at)}</dd></div></dl>
-          {restorer && own.has(r.restorer_user_organization_id) && <>
-            {r.status==='WAITING' && o.current_user_organization_id===r.restorer_user_organization_id && action('start-restoration','Верифицировать объект и начать работы',
+          {rules.canWork(r) && <>
+            {rules.canStart(r) && action('start-restoration','Верифицировать объект и начать работы',
               <><Input label="Объект соответствует карточке" name="verified" type="checkbox"/><Input label="Исходное состояние" name="condition" area/></>,{id:r.id})}
-            {r.status==='IN_PROGRESS' && <>
+            {rules.canProgress(r) && <>
               {action('progress-restoration','Записать ход работ',<Input label="Выполненные работы" name="work" area initial={r.performed_work}/>,{id:r.id})}
               {action('finish-restoration','Завершить реставрацию',<><Input label="Выполненные работы" name="work" area initial={r.performed_work}/>
                 <Input label="Итоговое состояние" name="result" area/></>,{id:r.id})}
             </>}
-            {r.status==='COMPLETED' && !r.return_movement_id && action('return-restoration','Оформить возврат в музей',null,{id:r.id})}
+            {rules.canReturn(r) && action('return-restoration','Оформить возврат в музей',null,{id:r.id})}
           </>}
         </article>)}</div>
       </section>
     </>}
     {tab==='changes' && <section className="panel"><h2>Запросы на изменение</h2>
-      {(museum || related.length>0) && action('change','Предложить изменение',<>{field}{reason}</>)}
+      {rules.canChange && action('change','Предложить изменение',<>{field}{reason}</>)}
       {changes.length===0 && empty('Запросов пока нет.')}
       <div className="history">{changes.map(c=><article key={c.id}>
         <div className="section-head"><h3>{fields[c.field_name]||c.field_name}</h3>{status(c.status)}</div>
@@ -121,7 +117,7 @@ export function ObjectView({id,account,directory,mapsKey,open,back,revision,relo
           <div><dt>Предлагаемое значение</dt><dd>{c.proposed_value}</dd></div><div><dt>Причина</dt><dd>{c.reason}</dd></div>
           {c.review_comment && <div><dt>Комментарий</dt><dd>{c.review_comment}</dd></div>}
           {c.reviewed_at && <div><dt>Значение при рассмотрении</dt><dd>{c.reviewed_old_value||'—'}</dd></div>}</dl>
-        {admin && c.status==='CREATED' && <>
+        {rules.canReview(c) && <>
           {action('approve-change','Одобрить изменение',<><Input label="Комментарий" name="comment" area optional/>
             <Input label="Применить, даже если значение изменилось после подачи" name="confirm" type="checkbox"/></>,{id:c.id})}
           {action('reject-change','Отклонить изменение',<Input label="Причина отклонения" name="comment" area/>,{id:c.id})}
@@ -129,24 +125,22 @@ export function ObjectView({id,account,directory,mapsKey,open,back,revision,relo
       </article>)}</div>
     </section>}
     {tab==='media' && <section className="panel"><h2>Материалы объекта</h2>
-      {(admin || museum && orgs.has(o.current_organization_id) || related.length>0) && action('media','Добавить материал',<>
+      {rules.canMedia && action('media','Добавить материал',<>
         <Input label="Тип" name="type" options={Object.entries(mediaTypes)}/>
         <Input label="Ссылка HTTPS" name="url" type="url"/>
         {restorer && <Input label="Реставрация" name="restoration" options={related.map(r=>[r.id,'Работа №'+r.id+' · '+r.laboratory])}/>}
       </>)}
-      {(admin || museum && orgs.has(o.current_organization_id) || related.length>0) && <Form title="Загрузить фотографию или документ" collapsible onSave={async f=>{
-        const data=new FormData()
-        data.append('file',f.file)
-        if (f.restoration) data.append('restoration',f.restoration)
+      {rules.canMedia && <Form title="Загрузить фотографию или документ" collapsible onSave={async f=>{
+        const data=attachmentPayload(f)
         await api('/objects/'+id+'/attachments',data)
         reload()
       }}>
-        <Input label="JPEG, PNG или PDF до 5 МБ" name="file" type="file" accept="image/jpeg,image/png,application/pdf"/>
+        <Input label="JPEG, PNG или PDF до 5 МБ" name="file" type="file"/>
         {restorer && <Input label="Реставрация" name="restoration" options={related.map(r=>[r.id,'Работа №'+r.id+' · '+r.laboratory])}/>}
       </Form>}
       <Table headers={['Материал','Добавлен','Реставрация']} rows={media.map(m=>[m.id,
         m.original_name?<a href={'/api/objects/'+id+'/attachments/'+m.id}>{m.original_name} ↓</a>:
-        /^https:\/\//i.test(m.file_url)?<a href={m.file_url} target="_blank" rel="noreferrer">{mediaTypes[m.media_type]} ↗</a>:m.file_url,
+        isHttps(m.file_url)?<a href={m.file_url} target="_blank" rel="noreferrer">{mediaTypes[m.media_type]} ↗</a>:m.file_url,
         moment(m.uploaded_at),m.restoration_id])}/>
     </section>}
     {tab==='audit' && <section className="panel"><h2>Журнал по объекту</h2><Audit entries={audit}/></section>}

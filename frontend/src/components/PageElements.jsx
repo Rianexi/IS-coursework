@@ -1,16 +1,25 @@
 import React from 'react'
-import {Archive, Shell} from 'lucide-react'
+import {Archive, ScanLine} from 'lucide-react'
 import {statuses} from '../domain/collection.js'
+import {Typewriter} from './Typewriter.jsx'
+import {pagePhrases, specimenPhrases} from '../domain/pageMotion.js'
 
 export function Brand() {
   return <div className="brand">
-    <span className="mark"><Shell size={25} strokeWidth={1.55} aria-hidden="true"/></span>
-    <div>Палеореестр<small>Учёт коллекции</small></div>
+    <span className="mark"><ScanLine size={23} strokeWidth={1.65} aria-hidden="true"/></span>
+    <span>Палеореестр</span>
   </div>
 }
 
 export function Header({kicker,title,description,children}) {
-  return <header className="page-head"><div>{kicker && <div className="eyebrow">{kicker}</div>}<h1>{title}</h1>{description && <p>{description}</p>}</div>{children}</header>
+  return <header className="page-head">
+    <div className="page-heading">
+      {kicker && <div className="eyebrow">{kicker}</div>}
+      <h1>{title}</h1>
+      <Typewriter key={title} phrases={pagePhrases[title] || specimenPhrases} className="page-typing"/>
+      {description && <p>{description}</p>}
+    </div>{children}
+  </header>
 }
 
 export function Table({headers, rows}) {

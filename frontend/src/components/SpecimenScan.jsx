@@ -1,12 +1,14 @@
 import React, {useRef, useState} from 'react'
 import {motion, useMotionValue, useSpring, useTransform} from 'motion/react'
-import {Box, Grip} from 'lucide-react'
+import {Box, Grip, RotateCcw} from 'lucide-react'
 import scan from '../assets/specimen-scan.webp'
 import {useAnimationPreference} from '../app/AnimationProvider.jsx'
 import {useSpecimenPoints} from '../hooks/useSpecimenPoints.js'
+import './specimen-scan.css'
 
 export function SpecimenScan({className = ''}) {
   const [mode, setMode] = useState('surface')
+  const [cycle, setCycle] = useState(0)
   const canvas = useRef(null)
   const {paused, reduced} = useAnimationPreference()
   const frozen = paused || reduced
@@ -16,7 +18,7 @@ export function SpecimenScan({className = ''}) {
   const smoothY = useSpring(y, {stiffness: 160, damping: 24})
   const rotateY = useTransform(smoothX, [-1, 1], [-5, 5])
   const rotateX = useTransform(smoothY, [-1, 1], [4, -4])
-  useSpecimenPoints(canvas, scan, mode === 'points', frozen)
+  useSpecimenPoints(canvas, scan, mode === 'points', frozen, cycle)
 
   function move(event) {
     if (frozen || event.pointerType !== 'mouse') return
@@ -39,6 +41,7 @@ export function SpecimenScan({className = ''}) {
       <button type="button" aria-pressed={mode === 'points'} onClick={() => setMode('points')}>
         <Grip size={15} aria-hidden="true"/>Облако точек
       </button>
+      {mode === 'points' && <button type="button" className="scan-replay" aria-label="Пересобрать облако точек" onClick={() => setCycle(value => value + 1)}><RotateCcw size={15} aria-hidden="true"/>Пересобрать</button>}
     </div>
     <figcaption>Иллюстрация черепа трицератопса</figcaption>
   </figure>

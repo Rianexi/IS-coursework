@@ -3,11 +3,10 @@ import {CalendarDays, ChevronLeft, ChevronRight} from 'lucide-react'
 import {FieldPopover} from './FieldPopover.jsx'
 import {useFieldValue} from '../hooks/useFieldValue.js'
 import './field-pickers.css'
+import {dateAt, isoDate as iso, dateAllowed} from '../domain/businessRules.js'
 
 const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь']
 const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
-const dateAt = (year, month, day = 1) => new Date(year, month, day, 12)
-const iso = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 const fromIso = value => { const [y, m, d] = value.split('-').map(Number); return dateAt(y, m - 1, d) }
 const spoken = date => date.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', year: 'numeric'})
 
@@ -23,7 +22,7 @@ export function DateField({name, label, initial, optional, min, max, disabled, .
   const year = cursor.getFullYear()
   const month = cursor.getMonth()
   const yearStart = Math.floor(year / 12) * 12
-  const allowed = day => (!min || day >= min) && (!max || day <= max)
+  const allowed = day => dateAllowed(day, min, max)
   const close = useCallback((focus = false) => {
     setOpen(false)
     if (focus) trigger.current?.focus()

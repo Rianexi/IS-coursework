@@ -6,13 +6,13 @@ import {Header,Table,wait} from '../components/PageElements.jsx'
 import {membershipOptions} from '../domain/collection.js'
 import {date} from '../utils/format.js'
 import {useData} from '../hooks/useData.js'
+import {discoveryOptions, discoveryDefaults, isAdmin} from '../domain/businessRules.js'
 
 export function Submissions({account,directory,open,revision,reload}) {
   const state = useData('/submissions',revision)
-  const admin = account.role==='ADMIN'
+  const admin = isAdmin(account)
   const [selected,setSelected] = useState(null)
-  const discoverers = admin ? directory.memberships.filter(m=>m.role==='PALEONTOLOGIST') :
-    account.memberships.map(m=>({...m,full_name:account.name}))
+  const {discoverers, holders} = discoveryOptions(account, directory)
   return <>
     <Header kicker="ПОЛЕВЫЕ СВЕДЕНИЯ" title="Новые находки" description={admin?'Рассмотрите поступившие сведения или внесите находку вручную.':'Передайте сведения администратору для регистрации в реестре.'}/>
     <Form key={selected?.id ?? 'new'} title={admin?(selected?'Регистрация по сообщению':'Регистрация находки'):'Сообщить о находке'}
@@ -21,8 +21,8 @@ export function Submissions({account,directory,open,revision,reload}) {
         reload(); setSelected(null)
         if (admin) open(result.id)
       }}>
-      <DiscoveryFields discoverers={membershipOptions(discoverers)} holders={admin?membershipOptions(directory.memberships.filter(m=>m.active)):null}
-        defaults={selected?{...JSON.parse(selected.payload),discoverer:selected.membership}:{}}/>
+      <DiscoveryFields discoverers={membershipOptions(discoverers)} holders={admin?membershipOptions(holders):null}
+        defaults={discoveryDefaults(selected)}/>
       {selected && <button type="button" className="secondary" onClick={()=>setSelected(null)}>Ввести вручную</button>}
     </Form>
     <section className="panel"><h2>Сообщения о находках</h2>{state.data ? <Table headers={['Находка','Автор','Организация','Дата','Реестр']}

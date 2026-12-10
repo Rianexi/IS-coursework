@@ -1,29 +1,32 @@
 import React, {useState} from 'react'
-import {Grid2X2, List, RotateCcw, Search, SlidersHorizontal} from 'lucide-react'
+import {ChevronDown, Grid2X2, List, RotateCcw, Search, SlidersHorizontal} from 'lucide-react'
 import {CatalogueHero} from '../components/CatalogueHero.jsx'
 import {FindsMap} from '../components/FindsMap.jsx'
 import {Input} from '../components/Input.jsx'
+import {JellySlider} from '../components/JellySlider.jsx'
 import {Header, wait} from '../components/PageElements.jsx'
 import {Reveal} from '../components/Reveal.jsx'
 import {SpecimenResults} from '../components/SpecimenResults.jsx'
 import {objectStates, statuses} from '../domain/collection.js'
 import {useData} from '../hooks/useData.js'
+import {collectionQuery, finderOptions, formValues} from '../domain/businessRules.js'
 
 export function Registry({page, directory, mapsKey, open, revision, admin, onNew, onMap}) {
   const [filters, setFilters] = useState({})
   const [index, setIndex] = useState(0)
+  const [cardScale, setCardScale] = useState(100)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [view, setView] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(max-width: 600px)').matches ? 'cards' : 'table')
   const mapView = page === 'map'
   const activeFilters = Object.entries(filters).filter(([, value]) => value)
-  const query = new URLSearchParams({...Object.fromEntries(activeFilters), page: index})
+  const query = collectionQuery(filters, index)
   const state = useData('/objects?' + query, revision)
-  const finders = [...new Map(directory.memberships.filter(member => member.role === 'PALEONTOLOGIST')
-    .map(member => [member.user_id, member.full_name]))]
+  const finders = finderOptions(directory)
 
   function applyFilters(event) {
     event.preventDefault()
-    setFilters(Object.fromEntries(new FormData(event.currentTarget)))
+    setFilters(formValues(event.currentTarget))
     setIndex(0)
   }
 
@@ -36,12 +39,19 @@ export function Registry({page, directory, mapsKey, open, revision, admin, onNew
     {mapView ? <Header title="Карта находок"
       description="Места обнаружения объектов из доступной вам части коллекции."/> :
       <CatalogueHero onMap={onMap} onNew={admin ? onNew : null}/>}
-    <form className="filter-panel panel" onSubmit={applyFilters} onReset={resetFilters}>
+    <div className="registry-workspace">
+    <form className="filter-panel panel" data-open={filtersOpen} onSubmit={applyFilters} onReset={resetFilters}>
       <div className="filter-title">
         <SlidersHorizontal size={18} aria-hidden="true"/><h2>Фильтры коллекции</h2>
       </div>
-      <div className="filters">
-        <Input name="q" label="Поиск" placeholder="Название, номер или таксон" icon={Search} optional/>
+      <button className="filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="collection-filters"
+        onClick={() => setFiltersOpen(open => !open)}>
+        <SlidersHorizontal size={17} aria-hidden="true"/>
+        <span>Фильтры коллекции {activeFilters.length > 0 && <span className="results-count">{activeFilters.length}</span>}</span>
+        <ChevronDown size={17} aria-hidden="true"/>
+      </button>
+      <div className="filters" id="collection-filters">
+        <Input name="q" label="Поиск" placeholder="Название, номер, таксон" icon={Search} optional/>
         <Input name="status" label="Статус" placeholder="Все статусы" options={objectStates.map(s => [s, statuses[s]])} optional/>
         <Input name="org" label="Текущее хранение" placeholder="Все организации"
           options={directory.organizations.map(o => [o.id, o.name])} optional/>
@@ -70,9 +80,12 @@ export function Registry({page, directory, mapsKey, open, revision, admin, onNew
         </div>}
       </div>
       {!state.data ? wait(state) : <>
-        {mapView ? <FindsMap items={state.data} {...{mapsKey, open}}/> :
+        {!mapView && view === 'cards' && state.data.length > 0 &&
+          <JellySlider label="Размер карточек" min={70} max={130} step={5} value={cardScale}
+            onChange={setCardScale} formatValue={value => `${value}%`}/>}
+        {mapView ? <FindsMap items={state.data} {...{mapsKey, open}} withZoom/> :
           <Reveal key={query.toString() + view} distance={6}>
-            <SpecimenResults items={state.data} {...{view, open}} filtered={activeFilters.length > 0}/>
+            <SpecimenResults items={state.data} {...{view, open, cardScale}} filtered={activeFilters.length > 0}/>
           </Reveal>}
         {(index > 0 || state.data.length === 50) && <div className="pager">
           <button className="secondary" disabled={index === 0} onClick={() => setIndex(i => i - 1)}>Назад</button>
@@ -81,5 +94,6 @@ export function Registry({page, directory, mapsKey, open, revision, admin, onNew
         </div>}
       </>}
     </section>
+    </div>
   </>
 }

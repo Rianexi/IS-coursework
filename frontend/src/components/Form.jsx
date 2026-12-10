@@ -1,5 +1,6 @@
 import React, {useState} from 'react'
 import {Check, ChevronDown, LoaderCircle} from 'lucide-react'
+import {formValues, validateFields} from '../domain/businessRules.js'
 
 export function Form({onSave, children, title, button = 'Сохранить', collapsible = false}) {
   const [pending,setPending] = useState(false)
@@ -8,8 +9,9 @@ export function Form({onSave, children, title, button = 'Сохранить', co
   const content = <form className="form" aria-busy={pending} onSubmit={async e => {
     e.preventDefault()
     const form = e.currentTarget
-    const fields = Object.fromEntries(new FormData(form))
-    for (const input of form.querySelectorAll('input[type=checkbox]')) fields[input.name] = input.checked
+    const fields = formValues(form)
+    const invalid = validateFields(fields, form)
+    if (invalid) { setMessage(invalid); setSuccess(''); return }
     setPending(true); setMessage(''); setSuccess('')
     try { await onSave(fields); setSuccess('Сохранено') }
     catch (err) { setMessage(err.message) }
